@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Gravador</string>
+    <string name="app_name">录音</string>
     <string name="share">Compartilhar</string>
     <string name="share_selected">Compartilhar selecionadas</string>
     <string name="stop">Parar</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Gravação de som</string>
     <string name="sound_channel_desc">Notificação persistente durante a gravação de som e a notificação após ser concluída</string>
     <string name="settings_title">Configurações</string>
-    <string name="settings_location_message">Identificar gravações com a localização atual</string>
-    <string name="settings_quality_high">Gravar em alta qualidade</string>
     <string name="dialog_permissions_title">Permissões</string>
     <string name="dialog_permissions_mic">O gravador requer acesso ao microfone para gravar áudio</string>
     <string name="dialog_permissions_phone">O gravador requer acesso ao estado do telefone para impedir que este app grave enquanto você estiver em uma ligação</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">O gravador precisa da permissão do microfone para gravar áudio e da permissão de notificações para mostrar controles de gravação</string>
     <string name="dialog_permissions_phone_notifications">O gravador precisa de acesso ao estado do telefone para impedir que este app grave enquanto você estiver em uma ligação e permissão de notificações para mostrar controles de gravação</string>
     <string name="dialog_permissions_mic_phone_notifications">O gravador precisa de permissão do microfone para gravar áudio, além do acesso ao estado do telefone para impedir este app de gravar enquanto você está em uma ligação, e também permissão de notificações para mostrar controles de gravação</string>
-    <string name="dialog_permissions_location">O gravador requer a permissão de localização para marcar automaticamente as suas gravações, ajudando a organizá-las</string>
     <string name="dialog_permissions_ask">Perguntar de novo</string>
     <string name="dialog_permissions_dismiss">Dispensar</string>
     <string name="snack_permissions_no_permission">As permissões necessárias foram negadas, ative-as no app Configurações para iniciar a gravação</string>
-    <string name="snack_permissions_no_permission_location">A permissão de localização foi negada. Ative-a nas configurações para poder marcar as suas gravações</string>
     <string name="main_sound_action">Gravar som</string>
     <string name="list_title">Minhas gravações</string>
     <string name="list_error_empty">Todas as suas gravações serão exibidas aqui</string>

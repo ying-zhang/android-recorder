@@ -7,105 +7,63 @@ package org.lineageos.recorder.utils
 
 import android.Manifest.permission
 import android.app.Activity
-import android.app.NotificationManager
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
+import android.net.Uri
+import android.provider.Settings
 import androidx.annotation.StringRes
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.lineageos.recorder.R
 
 class PermissionManager(private val activity: Activity) {
-    private val notificationManager = activity.getSystemService(NotificationManager::class.java)
-
+    /**
+     * Recording only requires the microphone. Notifications and phone state are optional
+     * enhancements and must never block recording.
+     */
     fun requestEssentialPermissions(): Boolean {
-        val missingPermissions: MutableList<String> = mutableListOf()
-        if (!hasRecordAudioPermission()) {
-            missingPermissions.add(permission.RECORD_AUDIO)
+        if (hasRecordAudioPermission()) {
+            return false
         }
+        activity.requestPermissions(arrayOf(permission.RECORD_AUDIO), REQUEST_CODE)
+        return true
+    }
+
+    fun requestPhonePermission() {
         if (!hasPhoneReadStatusPermission()) {
-            missingPermissions.add(permission.READ_PHONE_STATE)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationManager.areNotificationsEnabled()) {
-            missingPermissions.add(permission.POST_NOTIFICATIONS)
-        }
-        return if (missingPermissions.isEmpty()) {
-            false
-        } else {
-            val requestArray = missingPermissions.toTypedArray<String>()
-            activity.requestPermissions(requestArray, REQUEST_CODE)
-            true
+            activity.requestPermissions(arrayOf(permission.READ_PHONE_STATE), REQUEST_CODE_PHONE)
         }
     }
 
-    fun requestLocationPermission() {
-        if (!hasLocationPermission()) {
-            val requestArray = arrayOf(
-                permission.ACCESS_COARSE_LOCATION,
-                permission.ACCESS_FINE_LOCATION,
-            )
-            activity.requestPermissions(requestArray, REQUEST_CODE)
-        }
-    }
-
-    fun hasEssentialPermissions(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            hasRecordAudioPermission() && hasPhoneReadStatusPermission() &&
-                    notificationManager.areNotificationsEnabled()
-        } else {
-            hasRecordAudioPermission() && hasPhoneReadStatusPermission()
-        }
-    }
+    fun hasEssentialPermissions(): Boolean = hasRecordAudioPermission()
 
     fun hasRecordAudioPermission(): Boolean {
-        return (activity.checkSelfPermission(permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED)
+        return activity.checkSelfPermission(permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
     }
 
     fun hasPhoneReadStatusPermission(): Boolean {
-        return (activity.checkSelfPermission(permission.READ_PHONE_STATE)
-                == PackageManager.PERMISSION_GRANTED)
+        return activity.checkSelfPermission(permission.READ_PHONE_STATE) ==
+                PackageManager.PERMISSION_GRANTED
     }
 
-    fun hasLocationPermission() = listOf(
-        permission.ACCESS_COARSE_LOCATION,
-        permission.ACCESS_FINE_LOCATION,
-    ).any { activity.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-
     fun onEssentialPermissionsDenied() {
-        if (activity.shouldShowRequestPermissionRationale(permission.POST_NOTIFICATIONS) ||
-            activity.shouldShowRequestPermissionRationale(permission.READ_PHONE_STATE) ||
-            activity.shouldShowRequestPermissionRationale(permission.RECORD_AUDIO)
-        ) {
-            // Explain the user why the denied permission is needed
-            var error = 0
-            if (!hasRecordAudioPermission()) {
-                error = error or 1
-            }
-            if (!hasPhoneReadStatusPermission()) {
-                error = error or (1 shl 1)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && !notificationManager.areNotificationsEnabled()
-            ) {
-                error = error or (1 shl 2)
-            }
-            showPermissionRationale(PERMISSION_ERROR_MESSAGE_RES_IDS[error]) {
+        if (activity.shouldShowRequestPermissionRationale(permission.RECORD_AUDIO)) {
+            showPermissionRationale(R.string.dialog_permissions_mic) {
                 requestEssentialPermissions()
             }
         } else {
-            // User has denied all the required permissions "forever"
             showPermissionError(R.string.snack_permissions_no_permission)
         }
     }
 
-    fun onLocationPermissionDenied() {
-        if (activity.shouldShowRequestPermissionRationale(permission.ACCESS_FINE_LOCATION)) {
-            showPermissionRationale(R.string.dialog_permissions_location) {
-                requestLocationPermission()
+    fun onPhonePermissionDenied() {
+        if (activity.shouldShowRequestPermissionRationale(permission.READ_PHONE_STATE)) {
+            showPermissionRationale(R.string.dialog_permissions_phone) {
+                requestPhonePermission()
             }
         } else {
-            showPermissionError(R.string.snack_permissions_no_permission_location)
+            showPermissionError(R.string.snack_permissions_phone_denied)
         }
     }
 
@@ -130,21 +88,23 @@ class PermissionManager(private val activity: Activity) {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.dialog_permissions_title)
             .setMessage(messageRes)
-            .setPositiveButton(R.string.dialog_permissions_dismiss, null)
+            .setPositiveButton(R.string.dialog_permissions_open_settings) { _, _ ->
+                openAppSettings()
+            }
+            .setNegativeButton(R.string.dialog_permissions_dismiss, null)
             .show()
+    }
+
+    private fun openAppSettings() {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", activity.packageName, null),
+        )
+        activity.startActivity(intent)
     }
 
     companion object {
         const val REQUEST_CODE = 440
-        private val PERMISSION_ERROR_MESSAGE_RES_IDS = intArrayOf(
-            0,
-            R.string.dialog_permissions_mic,
-            R.string.dialog_permissions_phone,
-            R.string.dialog_permissions_mic_phone,
-            R.string.dialog_permissions_notifications,
-            R.string.dialog_permissions_mic_notifications,
-            R.string.dialog_permissions_phone_notifications,
-            R.string.dialog_permissions_mic_phone_notifications
-        )
+        const val REQUEST_CODE_PHONE = 441
     }
 }

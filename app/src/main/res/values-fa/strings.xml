@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">ضبط کننده</string>
+    <string name="app_name">录音</string>
     <string name="share">هم‌رسانی</string>
     <string name="share_selected">هم‌رسانی انتخابی</string>
     <string name="stop">توقّف</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">ضبط صدا</string>
     <string name="sound_channel_desc">اعلان مداوم هنگام ضبط صدا و اعلان اتمام آن</string>
     <string name="settings_title">تنظیمات</string>
-    <string name="settings_location_message">ضبط های خود را با موقعیت فعلی خود برچسب گذاری کنید</string>
-    <string name="settings_quality_high">ضبط با کیفیت بالا</string>
     <string name="dialog_permissions_title">اجازه‌ها</string>
     <string name="dialog_permissions_mic">ضبط کننده برای ضبط صدا نیاز به اجازهٔ میکروفون دارد</string>
     <string name="dialog_permissions_phone">ضبط کننده برای جلوگیری این برنامه از ضبط هنگام تماستان، نیاز به اجازهٔ وضعیت تلفن دارد</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">ضبط‌کننده برای ضبط صدا به مجوز میکروفون و برای نمایش کنترل‌های ضبط به مجوز اعلان‌ها نیاز دارد</string>
     <string name="dialog_permissions_phone_notifications">ضبط‌کننده برای جلوگیری از ضبط این برنامه در حین تماس و اجازه اعلان‌ها برای نمایش کنترل‌های ضبط، به دسترسی به وضعیت تلفن نیاز دارد.</string>
     <string name="dialog_permissions_mic_phone_notifications">ضبط‌کننده برای ضبط صدا به مجوز میکروفون، دسترسی به وضعیت تلفن برای جلوگیری از ضبط این برنامه در حین تماس و اجازه اعلان‌ها برای نمایش کنترل‌های ضبط نیاز دارد.</string>
-    <string name="dialog_permissions_location">ضبط کننده برای برچسب گذاری خودکار ضبط های شما به مجوز مکان برای کمک به شما در سازماندهی آنها نیاز دارد</string>
     <string name="dialog_permissions_ask">دوباره پرسیده شود</string>
     <string name="dialog_permissions_dismiss">رد کردن</string>
     <string name="snack_permissions_no_permission">اجازه‌های لازم دریغ شد. برای شروع ضبط، از تنظیمات فعّالشان کنید</string>
-    <string name="snack_permissions_no_permission_location">مجوز مکان رد شد، آن را از برنامه تنظیمات فعال کنید تا ضبط های شما را برچسب گذاری کند</string>
     <string name="main_sound_action">ضبط صوت</string>
     <string name="list_title">موارد ضبط شده من</string>
     <string name="list_error_empty">تمام ضبط های شما در اینجا نشان داده می شود</string>

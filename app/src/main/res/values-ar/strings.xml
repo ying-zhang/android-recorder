@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">المُسجل</string>
+    <string name="app_name">录音</string>
     <string name="share">مشاركة</string>
     <string name="share_selected">مشاركة المحدد</string>
     <string name="stop">إيقاف</string>
@@ -31,17 +31,13 @@
     <string name="sound_channel_title">تسجيل الصوت</string>
     <string name="sound_channel_desc">إشعار دائم عند تسجيل الصوت والإشعار بعد اكتماله</string>
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_location_message">ضع علامة على تسجيلاتك مع موقعك الحالي</string>
-    <string name="settings_quality_high">سجل بجودة عالية</string>
     <string name="dialog_permissions_title">الأذونات</string>
     <string name="dialog_permissions_mic">المُسجل يحتاج إلى إذن وصول للميكروفون لتسجيل الصوت</string>
     <string name="dialog_permissions_phone">المُسجل يحتاج إلى الوصول إلى حالة الهاتف لمنع هذا التطبيق من التسجيل أثناء قيامك بالاتصال</string>
     <string name="dialog_permissions_mic_phone">المُسجل يحتاج إلى إذن وصول للميكروفون لتسجيل الصوت والوصول إلى حالة الهاتف لمنع هذا التطبيق من التسجيل أثناء قيامك بالاتصال</string>
-    <string name="dialog_permissions_location">المسجل يحتاج إلى إذن الموقع لوسم التسجيلات الخاصة بك تلقائياً لمساعدتك على تنظيمها</string>
     <string name="dialog_permissions_ask">السماح مرة أخرى</string>
     <string name="dialog_permissions_dismiss">تجاهل</string>
     <string name="snack_permissions_no_permission">تم رفض الأذونات المطلوبة، قم بتفعيلها من تطبيق الإعدادات لبدء التسجيل</string>
-    <string name="snack_permissions_no_permission_location">رفض إذن الموقع، قم بتمكينه من تطبيق الإعدادات لوسم تسجيلاتك</string>
     <string name="main_sound_action">تسجيل الصوت</string>
     <string name="list_title">تسجيلاتي</string>
     <string name="list_error_empty">ستعرض جميع تسجيلاتك هنا</string>

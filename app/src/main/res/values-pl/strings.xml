@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Rejestrator</string>
+    <string name="app_name">录音</string>
     <string name="share">Udostępnij</string>
     <string name="share_selected">Udostępnij wybrane</string>
     <string name="stop">Zatrzymaj</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Nagrywanie dźwięku</string>
     <string name="sound_channel_desc">Stałe powiadomienie podczas nagrywania dźwięku i powiadomienie po jego ukończeniu</string>
     <string name="settings_title">Ustawienia</string>
-    <string name="settings_location_message">Oznaczaj swoje nagrania bieżącą lokalizacją</string>
-    <string name="settings_quality_high">Nagrywaj w wysokej jakości</string>
     <string name="dialog_permissions_title">Uprawnienia</string>
     <string name="dialog_permissions_mic">Rejestrator musi mieć uprawnienia do mikrofonu w celu nagrywania dźwięku </string>
     <string name="dialog_permissions_phone">Rejestrator potrzebuje dostępu do stanu telefonu, aby zapobiec nagrywaniu w trakcie wykonywania połączenia</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Rejestrator wymaga uprawnień do mikrofonu, aby móc nagrywać dźwięk oraz uprawnień do powiadomień, w celu wyświetlania elementów sterujących nagrywaniem</string>
     <string name="dialog_permissions_phone_notifications">Rejestrator wymaga dostępu do statusu telefonu, aby uniemożliwić tej aplikacji nagrywanie podczas połączenia, oraz uprawnień do powiadomień, aby wyświetlać elementy sterujące nagrywaniem</string>
     <string name="dialog_permissions_mic_phone_notifications">Rejestrator wymaga uprawnień do mikrofonu, aby móc nagrywać dźwięk, dostępu do stanu telefonu, aby uniemożliwić tej aplikacji nagrywanie podczas połączenia oraz uprawnień do powiadomień, w celu wyświetlania elementów sterujących nagrywaniem</string>
-    <string name="dialog_permissions_location">Rejestrator potrzebuje uprawnień do lokalizacji, aby automatycznie oznaczać nagrania, co będzie pomocne w późniejszym ich zarządzaniu</string>
     <string name="dialog_permissions_ask">Zapytaj ponownie</string>
     <string name="dialog_permissions_dismiss">Odrzuć</string>
     <string name="snack_permissions_no_permission">Brak wymaganych uprawnień. Włącz je w Ustawieniach, aby rozpocząć nagrywanie</string>
-    <string name="snack_permissions_no_permission_location">Uprawnienie dostępu do lokalizacji zostało zablokowane, włącz je w Ustawieniach systemu, aby móc oznaczać swoje nagrania</string>
     <string name="main_sound_action">Nagraj dźwięk</string>
     <string name="list_title">Moje nagrania</string>
     <string name="list_error_empty">Tutaj zostaną wyświetlone wszystkie twoje nagrania</string>

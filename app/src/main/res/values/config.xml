@@ -9,5 +9,5 @@
         Max audio value reported by the device. Tune by looking at the values given in
         the MediaRecorder.getMaxAmplitude method
      -->
-    <integer name="max_audio_value">1500</integer>
+    <integer name="max_audio_value">32767</integer>
 </resources>

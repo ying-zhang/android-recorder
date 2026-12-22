@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_format">Recording format</string>
+  <string name="settings_storage">Storage and naming</string>
+  <string name="settings_pause_on_call_title">Pause during calls</string>
+  <string name="settings_pause_on_call_summary">Requires phone state permission</string>
+  <string name="settings_use_earpiece_title">Play through earpiece</string>
+  <string name="settings_use_earpiece_summary">Reopen the recording to apply changes</string>
+  <string name="settings_restore_default">Restore default</string>
+  <string-array name="recorder_theme_modes">
+    <item>Light</item>
+    <item>Dark</item>
+  </string-array>
+  <string-array name="recorder_channels">
+    <item>Mono</item>
+    <item>Stereo</item>
+  </string-array>
+  <string-array name="recorder_bitrates">
+    <item>Space saving · 64 kbps</item>
+    <item>Standard quality · 128 kbps</item>
+    <item>High quality · 192 kbps</item>
+  </string-array>
+  <string-array name="recorder_folder_actions">
+    <item>Use Recordings (default)</item>
+    <item>Choose folder…</item>
+  </string-array>
+  <string name="recording_copy_unavailable">Recording saved to your folder. A safety copy could not be kept (file too large, storage low or copy failed).</string>
+  <string name="recording_saved_fallback">Your folder is unavailable. The recording was saved to Recordings instead.</string>
+  <string name="recordings_recovered">Recovered unsaved recordings to Recordings.</string>
+  <string name="recordings_pending">Some recordings still need saving. Temporary files are retained; free space and reopen Recorder to retry.</string>
+  <string name="recording_moved_to_trash">Recording moved to recently deleted</string>
+</resources>

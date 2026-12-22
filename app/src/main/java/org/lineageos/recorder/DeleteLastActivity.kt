@@ -7,6 +7,7 @@ package org.lineageos.recorder
 
 import android.content.DialogInterface
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -30,18 +31,35 @@ class DeleteLastActivity : ComponentActivity() {
             return
         }
 
-        MaterialAlertDialogBuilder(this)
+        var handled = false
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_title)
-            .setMessage(getString(R.string.delete_recording_message))
-            .setPositiveButton(R.string.delete) { d: DialogInterface, _: Int ->
-                lifecycleScope.launch {
-                    model.deleteRecordings(uri)
-                    preferences.lastItemUri = null
-                    d.dismiss()
+            .setMessage(R.string.move_to_recently_deleted)
+            .setPositiveButton(R.string.delete, null as DialogInterface.OnClickListener?)
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener {
+                if (!handled) {
+                    finish()
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { finish() }
-            .show()
+            .create()
+        dialog.show()
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { button ->
+            button.isEnabled = false
+            lifecycleScope.launch {
+                val ok = model.deleteRecordings(uri)
+                if (ok && preferences.lastItemUri == uri) {
+                    preferences.lastItemUri = null
+                }
+                Toast.makeText(
+                    this@DeleteLastActivity,
+                    if (ok) R.string.recording_moved_to_trash else R.string.delete_failed,
+                    Toast.LENGTH_SHORT,
+                ).show()
+                handled = true
+                dialog.dismiss()
+                finish()
+            }
+        }
     }
 }

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Regjistruesi</string>
+    <string name="app_name">录音</string>
     <string name="share">Ndaj</string>
     <string name="share_selected">Shpërndaj të përzgjedhurat</string>
     <string name="stop">Ndalo</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Inçizim zëri</string>
     <string name="sound_channel_desc">Njoftim i vazhdueshëm kur inçizon me zë dhe njofto pasi të përfundojë</string>
     <string name="settings_title">Cilësimet</string>
-    <string name="settings_location_message">Etiketoni regjistrimet tuaja me pozicionin tuaj aktual</string>
-    <string name="settings_quality_high">Regjistro në cilësi të lartë</string>
     <string name="dialog_permissions_title">Lejet</string>
     <string name="dialog_permissions_mic">Regjistruesi kërkon leje aksesi tek mikrofoni për të regjistruar audio</string>
     <string name="dialog_permissions_phone">Regjistruesi kërkon akses te statusi i telefonit për të parandaluar aplikacionin që të regjistrojë gjatë një telefonate</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Regjistruesi ka nevojë për lejen e mikrofonit për të regjistruar audio dhe lejen e njoftimeve për të shfaqur kontrollet e regjistrimit</string>
     <string name="dialog_permissions_phone_notifications">Regjistruesi ka nevojë për qasje në statusin e telefonit për të parandaluar regjistrimin e këtij aplikacioni ndërsa telefononi dhe lejen e njoftimeve për të shfaqur kontrollet e regjistrimit</string>
     <string name="dialog_permissions_mic_phone_notifications">Regjistruesi ka nevojë për lejen e mikrofonit për të regjistruar audion, qasjen në statusin e telefonit për të parandaluar regjistrimin e këtij aplikacioni ndërsa jeni duke telefonuar dhe lejen e njoftimeve për të shfaqur kontrollet e regjistrimit</string>
-    <string name="dialog_permissions_location">Regjistruesit i duhet leja e vendndodhjes për të etiketuar automatikisht regjistrimet tuaja për t\'ju ndihmuar t\'i organizoni ato</string>
     <string name="dialog_permissions_ask">Pyet përsëri</string>
     <string name="dialog_permissions_dismiss">Largo</string>
     <string name="snack_permissions_no_permission">Lejet e nevojitura u refuzuan. Aktivizoji ato nga aplikacioni i Parametrave për të nisur regjistrimin</string>
-    <string name="snack_permissions_no_permission_location">Leja e vendndodhjes u refuzua, aktivizo nga aplikacioni Settings për të etiketuar regjistrimet e tua</string>
     <string name="main_sound_action">Regjistro zërin</string>
     <string name="list_title">Regjistrimet e mia</string>
     <string name="list_error_empty">Të gjitha regjistrimet tuaja do të shfaqen këtu</string>

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">レコーダー</string>
+    <string name="app_name">录音</string>
     <string name="share">共有</string>
     <string name="share_selected">選択した項目を共有</string>
     <string name="stop">停止</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">音声録音</string>
     <string name="sound_channel_desc">録音中の通知を完了後も表示し続ける</string>
     <string name="settings_title">設定</string>
-    <string name="settings_location_message">録画に現在位置のタグを付ける</string>
-    <string name="settings_quality_high">高画質録画</string>
     <string name="dialog_permissions_title">権限</string>
     <string name="dialog_permissions_mic">レコーダーは音声を録音するためにマイクの権限を必要とします。</string>
     <string name="dialog_permissions_phone">レコーダーは通話中に録音を停止するために端末の状態の権限が必要とします。</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">レコーダーは音声を録音するためのマイク権限と、録音コントロールを表示するための通知権限が必要です</string>
     <string name="dialog_permissions_phone_notifications">レコーダーは通話中に録音を停止するための端末状態の権限と、録音コントロールを表示するための通知権限が必要です</string>
     <string name="dialog_permissions_mic_phone_notifications">レコーダーは音声を録音するためのマイク権限、通話中に録音を停止するための端末状態の権限と、録音コントロールを表示するための通知権限が必要です</string>
-    <string name="dialog_permissions_location">録画アプリは録画に自動でタグ付けして整理を補助するために位置情報の権限が必要となります</string>
     <string name="dialog_permissions_ask">次回も確認する</string>
     <string name="dialog_permissions_dismiss">閉じる</string>
     <string name="snack_permissions_no_permission">必要な権限が拒否されました。録音を開始するには設定アプリから権限を有効にしてください。</string>
-    <string name="snack_permissions_no_permission_location">位置情報の権限が拒否されましたので、録画をタグ付けするには設定アプリから有効にして下さい。</string>
     <string name="main_sound_action">サウンドの録音</string>
     <string name="list_title">取得した録画</string>
     <string name="list_error_empty">ここに作成されたすべての録画が表示されます</string>

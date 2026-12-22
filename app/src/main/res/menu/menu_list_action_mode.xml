@@ -8,7 +8,7 @@
     <item
         style="@style/AppTheme.MenuItem"
         android:id="@+id/deleteForever"
-        android:title="@string/delete_selected"
+        android:title="@string/move_selected_to_recently_deleted"
         android:icon="@drawable/ic_delete" />
 
     <item

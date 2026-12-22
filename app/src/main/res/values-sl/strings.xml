@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Snemalnik</string>
+    <string name="app_name">录音</string>
     <string name="share">Souporaba</string>
     <string name="share_selected">Deli izbrano</string>
     <string name="stop">Ustavi</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Snemanje zvoka</string>
     <string name="sound_channel_desc">Trajno obvestilo med snemanjem zvoka in obvestilo, ko je končano</string>
     <string name="settings_title">Nastavitve</string>
-    <string name="settings_location_message">Označite vaše posnetke z vašo trenutno lokacijo</string>
-    <string name="settings_quality_high">Snemaj v visoki kakovosti</string>
     <string name="dialog_permissions_title">Dovoljenja</string>
     <string name="dialog_permissions_mic">Snemalnik potrebuje dovoljenje za mikrofon za snemanje zvoka</string>
     <string name="dialog_permissions_phone">Snemalnik potrebuje dostop do stanja telefona, da tej aplikaciji prepreči snemanje med klicem</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Snemalnik potrebuje dovoljenje za mikrofon za snemanje zvoka in dovoljenje za obvestila za prikaz kontrolnikov snemanja</string>
     <string name="dialog_permissions_phone_notifications">Snemalnik potrebuje dostop do stanja telefona, da prepreči tej aplikaciji snemanje med klicem in dovoljenje za obvestila za prikaz kontrolnikov snemanja</string>
     <string name="dialog_permissions_mic_phone_notifications">Snemalnik potrebuje dovoljenje za mikrofon za snemanje zvoka, dostop do stanja telefona, da prepreči tej aplikaciji snemanje med klicem in dovoljenje za obvestila za prikaz kontrolnikov snemanja</string>
-    <string name="dialog_permissions_location">Snemalnik potrebuje dovoljenje za lokacijo za samodejno označevanje vaših posnetkov za pomoč pri organiziranju</string>
     <string name="dialog_permissions_ask">Ponovno vprašaj</string>
     <string name="dialog_permissions_dismiss">Opusti</string>
     <string name="snack_permissions_no_permission">Zahtevana dovoljenja so bila zavrnjena, omogočite jih v aplikaciji Nastavitve, da začnete snemati</string>
-    <string name="snack_permissions_no_permission_location">Dovoljenje za lokacijo je bilo zavrnjeno, omogočite ga iz aplikacije Nastavitve, da označite vaše posnetke</string>
     <string name="main_sound_action">Snemanje zvoka</string>
     <string name="list_title">Moji posnetki</string>
     <string name="list_error_empty">Vsi vaši posnetki bodo prikazani tukaj</string>

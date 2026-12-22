@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Grabadora</string>
+    <string name="app_name">录音</string>
     <string name="share">Compartir</string>
     <string name="stop">Parar</string>
     <string name="play">Reproducir</string>

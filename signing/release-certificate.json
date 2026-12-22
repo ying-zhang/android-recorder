@@ -1,0 +1,9 @@
+{
+  "alias": "ying-release",
+  "algorithm": "RSA-3072 / SHA256withRSA",
+  "certificate_sha256": "d6f7bd1dbba5e377a122a39d265ede6bcbdd77a649cdddbf31469d51cf9db2ef",
+  "created_utc": "2026-12-18T03:15:28.546224+00:00",
+  "applications": [
+    "cn.ying.Recorder"
+  ]
+}

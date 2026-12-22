@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <style name="AppTheme.Teal" parent="AppTheme">
+    <item name="colorPrimary">#006B5E</item>
+    <item name="colorOnPrimary">#FFFFFF</item>
+    <item name="colorPrimaryContainer">#79F8DC</item>
+    <item name="colorOnPrimaryContainer">#002019</item>
+    <item name="colorSecondary">#006B5E</item>
+    <item name="colorOnSecondary">#FFFFFF</item>
+    <item name="colorSecondaryContainer">#79F8DC</item>
+    <item name="colorOnSecondaryContainer">#002019</item>
+    <item name="android:colorAccent">#006B5E</item>
+  </style>
+  <style name="AppTheme.Blue" parent="AppTheme">
+    <item name="colorPrimary">#245EA7</item>
+    <item name="colorOnPrimary">#FFFFFF</item>
+    <item name="colorPrimaryContainer">#D5E3FF</item>
+    <item name="colorOnPrimaryContainer">#001B3D</item>
+    <item name="colorSecondary">#245EA7</item>
+    <item name="colorOnSecondary">#FFFFFF</item>
+    <item name="colorSecondaryContainer">#D5E3FF</item>
+    <item name="colorOnSecondaryContainer">#001B3D</item>
+    <item name="android:colorAccent">#245EA7</item>
+  </style>
+  <style name="AppTheme.Purple" parent="AppTheme">
+    <item name="colorPrimary">#7155A0</item>
+    <item name="colorOnPrimary">#FFFFFF</item>
+    <item name="colorPrimaryContainer">#EBDDFF</item>
+    <item name="colorOnPrimaryContainer">#290C51</item>
+    <item name="colorSecondary">#7155A0</item>
+    <item name="colorOnSecondary">#FFFFFF</item>
+    <item name="colorSecondaryContainer">#EBDDFF</item>
+    <item name="colorOnSecondaryContainer">#290C51</item>
+    <item name="android:colorAccent">#7155A0</item>
+  </style>
+  <style name="AppTheme.Orange" parent="AppTheme">
+    <item name="colorPrimary">#8A5100</item>
+    <item name="colorOnPrimary">#FFFFFF</item>
+    <item name="colorPrimaryContainer">#FFDDB5</item>
+    <item name="colorOnPrimaryContainer">#2C1700</item>
+    <item name="colorSecondary">#8A5100</item>
+    <item name="colorOnSecondary">#FFFFFF</item>
+    <item name="colorSecondaryContainer">#FFDDB5</item>
+    <item name="colorOnSecondaryContainer">#2C1700</item>
+    <item name="android:colorAccent">#8A5100</item>
+  </style>
+</resources>

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Magnétophone</string>
+    <string name="app_name">录音</string>
     <string name="share">Partager</string>
     <string name="share_selected">Partager la sélection</string>
     <string name="stop">Arrêter</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Enregistreur audio</string>
     <string name="sound_channel_desc">Notification persistante lors de l\'enregistrement audio et notification après la fin de ce dernier</string>
     <string name="settings_title">Paramètres</string>
-    <string name="settings_location_message">Étiquetez vos enregistrements avec votre position actuelle</string>
-    <string name="settings_quality_high">Enregistrer en haute qualité</string>
     <string name="dialog_permissions_title">Autorisations</string>
     <string name="dialog_permissions_mic">Le magnétophone a besoin d\'accéder au microphone pour enregistrer l\'audio</string>
     <string name="dialog_permissions_phone">Le magnétophone a besoin d\'accéder à l\'état du téléphone pour empêcher l\'application d\'enregistrer pendant un appel</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Le magnétophone nécessite l\'accès au microphone pour enregistrer l\'audio, et aux notifications pour afficher les commandes d\'enregistrement</string>
     <string name="dialog_permissions_phone_notifications">Le magnétophone nécessite l\'accès au statut du téléphone pour empêcher cette application d\'enregistrer pendant que vous appelez, et aux notifications afin d\'afficher les commandes d\'enregistrement</string>
     <string name="dialog_permissions_mic_phone_notifications">Le magnétophone nécessite l\'accès au microphone pour enregistrer l\'audio, au statut du téléphone pour empêcher cette application d\'enregistrer pendant que vous appelez, et aux notifications afin d\'afficher les commandes d\'enregistrement</string>
-    <string name="dialog_permissions_location">L\'enregistreur a besoin de l’autorisation d’accès à la localisation pour étiqueter automatiquement vos enregistrements afin de vous aider à les organiser</string>
     <string name="dialog_permissions_ask">Demander à nouveau</string>
     <string name="dialog_permissions_dismiss">Fermer</string>
     <string name="snack_permissions_no_permission">Les autorisations requises ont été refusées, activez-les depuis les Paramètres pour commencer à enregistrer</string>
-    <string name="snack_permissions_no_permission_location">L’accès à la localisation a été refusé. Activez-le depuis l\'application Paramètres pour étiqueter vos enregistrements</string>
     <string name="main_sound_action">Enregistrement vocal</string>
     <string name="list_title">Mes enregistrements</string>
     <string name="list_error_empty">Tous vos enregistrements seront affichés ici</string>

@@ -54,7 +54,9 @@ class RecordingsAdapter(
 
         val selectionStatus = selectionTracker?.isSelected(recording) == true
 
-        holder.bind(recording, selectionStatus)
+        val label = monthFormatter.format(recording.dateAdded)
+        val showMonth = position == 0 || label != monthFormatter.format(getItem(position - 1).dateAdded)
+        holder.bind(recording, selectionStatus, if (showMonth) label else null)
     }
 
     override fun onCurrentListChanged(
@@ -108,6 +110,8 @@ class RecordingsAdapter(
 
         init {
             itemView.setOnClickListener { callbacks.onPlay(recording) }
+            itemView.findViewById<View>(R.id.recordingCard).setOnClickListener { callbacks.onPlay(recording) }
+            playImageView.setOnClickListener { callbacks.onPlay(recording) }
             menuImageView.setOnClickListener { showPopupMenu(it) }
         }
 
@@ -121,7 +125,11 @@ class RecordingsAdapter(
             model.inSelectionMode.removeObserver(inSelectionModeObserver)
         }
 
-        fun bind(recording: Recording, isSelected: Boolean = false) {
+        fun bind(recording: Recording, isSelected: Boolean = false, month: String? = null) {
+            itemView.findViewById<TextView>(R.id.monthHeaderTextView).apply {
+                text = month
+                visibility = if (month == null) View.GONE else View.VISIBLE
+            }
             this.recording = recording
             this.isSelected = isSelected
 
@@ -130,7 +138,7 @@ class RecordingsAdapter(
                 Locale.getDefault(), SUMMARY_FORMAT,
                 dateFormatter.format(recording.dateAdded),
                 timeFormatter.format(recording.dateAdded)
-            )
+            ) + "  ·  " + android.text.format.DateUtils.formatElapsedTime(recording.duration / 1000L)
 
             updateSelection()
         }
@@ -139,9 +147,17 @@ class RecordingsAdapter(
             inSelectionMode: Boolean = this.inSelectionMode,
             isSelected: Boolean = this.isSelected,
         ) {
+            itemView.findViewById<View>(R.id.recordingCard).isSelected = inSelectionMode && isSelected
+            playImageView.contentDescription = itemView.context.getString(
+                when {
+                    !inSelectionMode -> R.string.open_recording
+                    isSelected -> R.string.list_item_selected
+                    else -> R.string.list_item_not_selected
+                }
+            )
             playImageView.setImageResource(
                 when (inSelectionMode) {
-                    false -> R.drawable.ic_play_circle
+                    false -> R.drawable.ic_mic
                     true -> when (isSelected) {
                         false -> R.drawable.ic_radio_button_unchecked
                         true -> R.drawable.ic_check_circle
@@ -169,6 +185,10 @@ class RecordingsAdapter(
         }
 
         private fun onActionSelected(actionId: Int) = when (actionId) {
+            R.id.action_export -> {
+                callbacks.onExport(recording)
+                true
+            }
             R.id.action_rename -> {
                 callbacks.onRename(recording)
                 true
@@ -203,7 +223,8 @@ class RecordingsAdapter(
 
         private const val SUMMARY_FORMAT = "%s - %s"
 
-        private val dateFormatter = SimpleDateFormat.getDateInstance()
-        private val timeFormatter = SimpleDateFormat.getTimeInstance()
+        private val dateFormatter = java.text.SimpleDateFormat.getDateInstance()
+        private val timeFormatter = java.text.SimpleDateFormat.getTimeInstance()
+        private val monthFormatter = android.icu.text.SimpleDateFormat("yMMMM", Locale.getDefault())
     }
 }

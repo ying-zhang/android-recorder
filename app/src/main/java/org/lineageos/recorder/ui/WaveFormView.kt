@@ -37,6 +37,7 @@ class WaveFormView @JvmOverloads constructor(
     private val ampLock = Any()
     private var amplitude: Float
     private var phase = 0f
+    private var paused = false
 
     init {
         val ta = context.resources.obtainAttributes(
@@ -124,21 +125,30 @@ class WaveFormView @JvmOverloads constructor(
             canvas.drawPath(path, paint)
         }
 
-        phase += phaseShift
+        if (!paused) {
+            phase += phaseShift
+            invalidate()
+        }
+    }
 
-        invalidate()
+    fun setPaused(paused: Boolean) {
+        if (this.paused == paused) return
+        this.paused = paused
+        if (!paused) {
+            invalidate()
+        }
     }
 
     fun setAmplitude(amplitude: Int) {
         synchronized(ampLock) {
             this.amplitude =
-                (amplitude / maxAudioValue).coerceAtMost(idleAmplitude)
+                (amplitude / maxAudioValue).coerceIn(0f, idleAmplitude)
         }
     }
 
     companion object {
         private const val DEFAULT_NUMBER_OF_WAVES = 5
-        private const val DEFAULT_MAX_AUDIO_VALUE = 1500
+        private const val DEFAULT_MAX_AUDIO_VALUE = 32767
         private const val DEFAULT_FREQUENCY = 1.5f
         private const val DEFAULT_AMPLITUDE = 1f
         private const val DEFAULT_PHASE_SHIFT = -0.2f

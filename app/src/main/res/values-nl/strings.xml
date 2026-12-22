@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Recorder</string>
+    <string name="app_name">录音</string>
     <string name="share">Delen</string>
     <string name="share_selected">Selectie delen</string>
     <string name="stop">Stoppen</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Geluidsopname</string>
     <string name="sound_channel_desc">Permanente notificatie tijdens het opnemen van geluid en een notificatie nadat dit voltooid is</string>
     <string name="settings_title">Instellingen</string>
-    <string name="settings_location_message">Tag uw opnames met uw huidige locatie</string>
-    <string name="settings_quality_high">Neem op in hoge kwaliteit</string>
     <string name="dialog_permissions_title">Machtigingen</string>
     <string name="dialog_permissions_mic">Recorder heeft toegang nodig tot de microfoon om geluid op te kunnen nemen</string>
     <string name="dialog_permissions_phone">Recorder heeft toegang nodig tot de telefoonstatus om te voorkomen dat deze app opneemt tijdens oproepen</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Recorder heeft toegang nodig tot de microfoon om audio op te nemen en toestemming voor meldingen om opnamebesturen weer te geven</string>
     <string name="dialog_permissions_phone_notifications">Recorder heeft toegang nodig tot de telefoonstatus om te voorkomen dat deze app opneemt tijdens oproepen en notificatie toestemming om opnamebesturing te tonen</string>
     <string name="dialog_permissions_mic_phone_notifications">Recorder heeft toegang nodig tot de microfoon om audio op te nemen, toegang tot de telefoonstatus om te voorkomen dat deze app opneemt tijdens het bellen, en notificatie permissie om opname besturing weer te geven</string>
-    <string name="dialog_permissions_location">Recorder heeft locatiemachtiging nodig om automatisch uw opnamen te taggen om die te organiseren</string>
     <string name="dialog_permissions_ask">Opnieuw vragen</string>
     <string name="dialog_permissions_dismiss">Sluiten</string>
     <string name="snack_permissions_no_permission">Vereiste machtigingen werden geweigerd, schakel ze in bij Instellingen om opname te starten</string>
-    <string name="snack_permissions_no_permission_location">Locatiemachtiging werd geweigerd, sta dit toe in Instellingen om uw opnamen te taggen</string>
     <string name="main_sound_action">Geluid opnemen</string>
     <string name="list_title">Mijn opnames</string>
     <string name="list_error_empty">Al uw opnamen worden hier getoond</string>

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">บันทึกเสียง</string>
+    <string name="app_name">录音</string>
     <string name="share">แชร์</string>
     <string name="share_selected">แชร์รายการที่เลือก</string>
     <string name="stop">หยุด</string>

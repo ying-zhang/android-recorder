@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Upptaka</string>
+    <string name="app_name">录音</string>
     <string name="share">Deila</string>
     <string name="share_selected">Deila völdu</string>
     <string name="stop">Stöðva</string>
@@ -30,8 +30,6 @@
     <string name="sound_channel_title">Hljóðupptaka</string>
     <string name="sound_channel_desc">Viðvarandi tilkynning við hljóðupptöku og tilkynning eftir að henni er lokið</string>
     <string name="settings_title">Stillingar</string>
-    <string name="settings_location_message">Merktu upptökurnar þínar með núverandi staðsetningu þinni</string>
-    <string name="settings_quality_high">Taka upp í hágæðum</string>
     <string name="dialog_permissions_title">Heimildir</string>
     <string name="dialog_permissions_mic">Upptökuforitið þarf heimild fyrir aðgang að hljóðnema til að taka upp hljóð</string>
     <string name="dialog_permissions_phone">Upptökuforitið þarf heimild fyrir aðgang að stöðu símans til að koma í veg fyrir hljóðupptöku á meðan símtölum stendur</string>
@@ -40,11 +38,9 @@
     <string name="dialog_permissions_mic_notifications">Upptökuforitið þarf heimild fyrir aðgang að hljóðnema og tilkynningum til að birta stýringar fyrir upptöku</string>
     <string name="dialog_permissions_phone_notifications">Upptökuforitið þarf heimild fyrir aðgang að stöðu símans til að koma í veg fyrir hljóðupptöku á meðan símtölum stendur og að tilkynningum til að birta stýringar fyrir upptöku</string>
     <string name="dialog_permissions_mic_phone_notifications">Upptökuforitið þarf heimild fyrir aðgang að hljóðnema til að taka upp hljóð, aðgang að stöðu símans til að koma í veg fyrir hljóðupptöku á meðan símtölum stendur og að tilkynningum til að birta stýringar fyrir upptöku</string>
-    <string name="dialog_permissions_location">Upptökuforritið þarf heimild til að nota staðsetningar til að geta merkt upptökur með þeim svo skipulagning á upptökum verði auðveldari</string>
     <string name="dialog_permissions_ask">Spyrja aftur</string>
     <string name="dialog_permissions_dismiss">Hafna</string>
     <string name="snack_permissions_no_permission">Nauðsynlegum heimildum var hafnað, virkjaðu þær í stillingaforritinu til að geta hafið upptöku</string>
-    <string name="snack_permissions_no_permission_location">Heimild til að nota staðsetningar var hafnað, virkjaðu hana í stillingunum til að geta merkt upptökurnar þínar</string>
     <string name="main_sound_action">Taka upp hljóð</string>
     <string name="list_title">Upptökurnar mínar</string>
     <string name="list_error_empty">Allar upptökurnar þínar munu birtast hér</string>

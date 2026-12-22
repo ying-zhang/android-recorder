@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Səsyazan</string>
+    <string name="app_name">录音</string>
     <string name="share">Paylaş</string>
     <string name="share_selected">Seçiləni paylaş</string>
     <string name="stop">Dayandır</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Səs yazma</string>
     <string name="sound_channel_desc">Səs yazanda davamlı bildiriş göstər və tamamlandıqdan sonra bildiriş göstər</string>
     <string name="settings_title">Ayarlar</string>
-    <string name="settings_location_message">Səsyazmalarınızı mövcud mövqeyinizlə etiketləyin</string>
-    <string name="settings_quality_high">Yüksək keyfiyyətdə səsyazma</string>
     <string name="dialog_permissions_title">İzinlər</string>
     <string name="dialog_permissions_mic">\"Səsyazan\"ın səs yazmaq üçün mikrofon izninə ehtiyacı var</string>
     <string name="dialog_permissions_phone">Zəng zamanı bu tətbiqin yazmasını əngəlləmək üçün \"Səsyazan\"ın telefon statusuna erişməsinə ehtiyacı var</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">\"Səsyazan\"ın səs yazmaq üçün mikrofon izninə və yazma kontrollarını göstərməsi üçün bildiriş izninə ehtiyacı var</string>
     <string name="dialog_permissions_phone_notifications">\"Səsyazan\"ın zəng zamanı bu tətbiqin yazmasını əngəlləmək üçün telefon statusuna erişməsinə və yazma kontrollarını göstərməsi üçün bildiriş icazəsinə ehtiyacı var</string>
     <string name="dialog_permissions_mic_phone_notifications">\"Səsyazan\"ın səs yazmaq üçün mikrofon izninə, zəng zamanı bu tətbiqin yazmasını əngəlləmək üçün telefon statusuna erişməsinə və yazma kontrollarını göstərməsi üçün bildiriş izninə ehtiyacı var</string>
-    <string name="dialog_permissions_location">Səsyazanın, yazılmış qeydləri düzənləmənizə kömək etməsi məqsədilə avtomatik etiketləməsi üçün yerləşmə izninə ehtiyacı var</string>
     <string name="dialog_permissions_ask">Təkrar soruş</string>
     <string name="dialog_permissions_dismiss">Rədd et</string>
     <string name="snack_permissions_no_permission">Tələb edilən izinlər rədd edildi, səs yazmağa başlamaq üçün Ayarlardan izinləri fəallaşdırın</string>
-    <string name="snack_permissions_no_permission_location">Yerləşmə izni rədd edildi, səs yazılarını etiketləmək üçün bu izni Ayarlardan fəallaşdırın</string>
     <string name="main_sound_action">Səs yaz</string>
     <string name="list_title">Səsyazmalarım</string>
     <string name="list_error_empty">Bütün yazılmış səsləriniz burada görünəcək</string>

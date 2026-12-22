@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Gravador</string>
+    <string name="app_name">录音</string>
     <string name="share">Partilhar</string>
     <string name="share_selected">Partilhar seleção</string>
     <string name="stop">Parar</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Gravador de som</string>
     <string name="sound_channel_desc">Notificação persistente durante a gravação de som e notificação depois de completa</string>
     <string name="settings_title">Definições</string>
-    <string name="settings_location_message">Marca as tuas gravações com a tua localização atual</string>
-    <string name="settings_quality_high">Gravação de alta qualidade</string>
     <string name="dialog_permissions_title">Permissões</string>
     <string name="dialog_permissions_mic">O Gravador precisa de acesso ao microfone para gravar áudio</string>
     <string name="dialog_permissions_phone">O Gravador precisa de acesso ao estado do telefone para impedir que esta aplicação grave enquanto está numa chamada</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Gravador precisa de permissão de acesso ao microfone para gravar áudio e permissão de acesso às notificações para mostrar os controlos de gravação</string>
     <string name="dialog_permissions_phone_notifications">Gravador precisa de acesso ao estado do telefone para impedir a gravação durante chamadas e permissão de acesso às notificações para mostrar os controlos de gravação</string>
     <string name="dialog_permissions_mic_phone_notifications">Gravador precisa de permissões de acesso ao microfone para gravar áudio, ao estado do telefone para impedir a gravação durante chamadas, e às notificações para mostrar os controlos de gravação</string>
-    <string name="dialog_permissions_location">O gravador precisa de permissão de localização para marcar automaticamente as tuas gravações, para te ajudar a organizá-las</string>
     <string name="dialog_permissions_ask">Voltar a perguntar</string>
     <string name="dialog_permissions_dismiss">Ignorar</string>
     <string name="snack_permissions_no_permission">As permissões necessárias foram negadas. Ative-as nas definições da aplicação para iniciar a gravação</string>
-    <string name="snack_permissions_no_permission_location">A permissão de localização foi negada. Ativa-a nas definições da aplicação para marcares a tua gravação</string>
     <string name="main_sound_action">Gravar som</string>
     <string name="list_title">As minhas gravações</string>
     <string name="list_error_empty">Todas as tuas gravações serão exibidas aqui</string>

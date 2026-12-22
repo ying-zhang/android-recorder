@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Optager</string>
+    <string name="app_name">录音</string>
     <string name="share">Del</string>
     <string name="share_selected">Del valgte</string>
     <string name="stop">Stop</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Lydoptagelse</string>
     <string name="sound_channel_desc">Vedvarende notifikation ved optagelse af lyd og notifikation efter den er fuldført</string>
     <string name="settings_title">Indstillinger</string>
-    <string name="settings_location_message">Markér dine optagelser, med din nuværende position</string>
-    <string name="settings_quality_high">Optag i høj kvalitet</string>
     <string name="dialog_permissions_title">Tilladelser</string>
     <string name="dialog_permissions_mic">Optager behøver mikrofon-tilladelse, for at optage lyd</string>
     <string name="dialog_permissions_phone">Optager behøver telefonstatus-adgang, for at forhindre denne app i at optage, imens du ringer</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Optager har brug for mikrofon-tilladelse, for at optage lyd og notifikation-tilladelse for at vise optagelseskontroller</string>
     <string name="dialog_permissions_phone_notifications">Lydoptager behøver telefonstaus-tilladelse for at forhindre denne app i at optage mens du ringer og notifikationstilladelse til at vise optagelseskontroller</string>
     <string name="dialog_permissions_mic_phone_notifications">Lydoptager behøver mikrofon-tilladelse for at optage lyd, telefonstatus-adgang for at forhindre denne app i at optage mens du ringer og notifikationstilladelse til at vise optagelseskontroller</string>
-    <string name="dialog_permissions_location">Optager har brug for placeringstilladelse for automatisk at tagge dine optagelser med lokation, for at hjælpe dig med at organisere dem</string>
     <string name="dialog_permissions_ask">Spørg igen</string>
     <string name="dialog_permissions_dismiss">Afvis</string>
     <string name="snack_permissions_no_permission">Påkrævede tilladelser blev afslået, aktivér dem fra Indstillinger-app, for at begynde optagelse</string>
-    <string name="snack_permissions_no_permission_location">Placeringstilladelse blev benægtet, aktivér det fra Indstillinger for at tagge dine optagelser</string>
     <string name="main_sound_action">Optag lyd</string>
     <string name="list_title">Mine optagelser</string>
     <string name="list_error_empty">Alle dine optagelser vil blive vist her</string>

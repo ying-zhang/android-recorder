@@ -15,25 +15,32 @@ import kotlinx.coroutines.flow.Flow
 import org.lineageos.recorder.ext.mapEachRow
 import org.lineageos.recorder.ext.queryFlow
 import org.lineageos.recorder.models.Recording
-import org.lineageos.recorder.query.Query
-import org.lineageos.recorder.query.eq
 
 class RecordingsFlow(
-    val context: Context,
+    private val context: Context,
 ) : QueryFlow<Recording>() {
+    private val collection
+        get() = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+
     override fun flowCursor(): Flow<Cursor?> {
-        val uri = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-        val selection = MediaStore.Audio.Media.OWNER_PACKAGE_NAME eq Query.ARG
+        // Only our recordings under Recordings/ (including storage subfolders) and the legacy
+        // Music/Sound records directory. Exported copies chosen elsewhere, including Downloads,
+        // never reappear in the list even if this package still owns the MediaStore row.
+        val selection = "${MediaStore.Audio.Media.OWNER_PACKAGE_NAME} = ? AND " +
+            "(${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ? OR " +
+            "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?)"
         val selectionArgs = arrayOf(
             context.packageName,
+            "Recordings/%",
+            "Music/Sound records/%",
         )
         val sortOrder = "${MediaStore.Audio.Media.DATE_ADDED} DESC"
 
         return context.contentResolver.queryFlow(
-            uri,
+            collection,
             projection,
             bundleOf(
-                ContentResolver.QUERY_ARG_SQL_SELECTION to selection.build(),
+                ContentResolver.QUERY_ARG_SQL_SELECTION to selection,
                 ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS to selectionArgs,
                 ContentResolver.QUERY_ARG_SQL_SORT_ORDER to sortOrder,
             ),
@@ -48,9 +55,7 @@ class RecordingsFlow(
         val dateAdded = it.getLong(indexCache[i++])
         val duration = it.getLong(indexCache[i++])
 
-        val uri = ContentUris.withAppendedId(
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
-        )
+        val uri = ContentUris.withAppendedId(collection, id)
 
         Recording.fromMediaStore(
             uri,

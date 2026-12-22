@@ -10,6 +10,7 @@ import org.lineageos.recorder.models.Recording
 interface RecordingItemCallbacks {
     fun onPlay(recording: Recording)
     fun onShare(recording: Recording)
+    fun onExport(recording: Recording)
     fun onDelete(recording: Recording)
     fun onRename(recording: Recording)
 }

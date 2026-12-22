@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Rekordér</string>
+    <string name="app_name">录音</string>
     <string name="share">Sdílet</string>
     <string name="share_selected">Sdílet vybrané</string>
     <string name="stop">Stop</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Záznam zvuku</string>
     <string name="sound_channel_desc">Trvalé oznámení při záznamu zvuku a oznámení po dokončení</string>
     <string name="settings_title">Nastavení</string>
-    <string name="settings_location_message">Označte své nahrávky svou aktuální pozicí</string>
-    <string name="settings_quality_high">Nahrávání ve vysoké kvalitě</string>
     <string name="dialog_permissions_title">Oprávnění</string>
     <string name="dialog_permissions_mic">Pro nahrávání je vyžadováno oprávnění přístup k mikrofonu</string>
     <string name="dialog_permissions_phone">Je vyžadováno oprávnění přístupu ke stavu telefonu, aby bylo zabránění nahrávání při hovoru</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Záznamník vyžaduje oprávnění mikrofonu k nahrávání zvuku a povolení notifikací v zobrazení ovládání</string>
     <string name="dialog_permissions_phone_notifications">Záznamník vyžaduje přístup ke stavu telefonu, aby se zabránilo nahrávání během telefonování a oprávnění notifikací k zobrazení ovládání</string>
     <string name="dialog_permissions_mic_phone_notifications">Záznamník vyžaduje oprávnění mikrofonu k nahrávání zvuku a přístup ke stavu telefonu, aby se zabránilo nahrávání během telefonování, a oprávnění notifikací k zobrazení ovládání</string>
-    <string name="dialog_permissions_location">Pro možnost automatického označení nahrávky a lepší organizování potřebuje Záznamník oprávnění přístupu k poloze</string>
     <string name="dialog_permissions_ask">Vždy se ptát</string>
     <string name="dialog_permissions_dismiss">Neukládat</string>
     <string name="snack_permissions_no_permission">Požadovaná oprávnění byla odepřena, pro spuštění nahrávání je povolte v nastavení aplikace</string>
-    <string name="snack_permissions_no_permission_location">Přístup k poloze byl odepřen, povolte jej v Nastavení aplikace a označte své nahrávky</string>
     <string name="main_sound_action">Nahrávání zvuku</string>
     <string name="list_title">Mé záznamy</string>
     <string name="list_error_empty">Všechny vaše záznamy budou zobrazeny zde</string>

@@ -9,6 +9,13 @@
 
     <item
         style="@style/AppTheme.MenuItem"
+        android:id="@+id/action_export"
+        android:title="@string/export"
+        android:icon="@drawable/ic_share"
+        app:showAsAction="never" />
+
+    <item
+        style="@style/AppTheme.MenuItem"
         android:id="@+id/action_rename"
         android:title="@string/rename"
         android:icon="@drawable/ic_edit"
@@ -24,7 +31,7 @@
     <item
         style="@style/AppTheme.MenuItem"
         android:id="@+id/action_delete"
-        android:title="@string/delete"
+        android:title="@string/move_to_recently_deleted"
         android:icon="@drawable/ic_delete"
         app:showAsAction="ifRoom" />
 </menu>

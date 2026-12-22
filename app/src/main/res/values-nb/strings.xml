@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Opptaker</string>
+    <string name="app_name">录音</string>
     <string name="share">Del</string>
     <string name="stop">Stopp</string>
     <string name="play">Spill av</string>

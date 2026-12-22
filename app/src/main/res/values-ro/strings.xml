@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Recorder</string>
+    <string name="app_name">录音</string>
     <string name="share">Distribuiți</string>
     <string name="share_selected">Distribuiți selecția</string>
     <string name="stop">Stop</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Înregistrare sunet</string>
     <string name="sound_channel_desc">Notificare persistentă când se înregistrează sunetul și notificare când acțiunea este completă</string>
     <string name="settings_title">Setări</string>
-    <string name="settings_location_message">Etichetați înregistrările cu poziția dvs. curentă</string>
-    <string name="settings_quality_high">Înregistrare la calitate înaltă</string>
     <string name="dialog_permissions_title">Permisiuni</string>
     <string name="dialog_permissions_mic">Recorder are nevoie de permisiunea de microfon pentru a înregistra audio</string>
     <string name="dialog_permissions_phone">Recorder are nevoie de acces la starea telefonului pentru a împiedica aplicația să înregistreze în timpul apelurilor</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Aplicația Înregistrare are nevoie de permisiuni pentru microfon pentru a înregistra audio și de notificări pentru a afișa controalele înregistrării</string>
     <string name="dialog_permissions_phone_notifications">Aplicația Înregistrare are nevoie de acces la starea telefonului pentru a preveni ca această aplicație să înregistreze în timpul apelului și de permisiunea de notificări pentru a afișa controalele înregistrării</string>
     <string name="dialog_permissions_mic_phone_notifications">Aplicația Înregistrare are nevoie de permisiunea de microfon pentru a înregistra audio, acces la starea telefonului pentru a preveni ca această aplicație să înregistreze în timpul apelului și permisiunea de notificări pentru a afișa controalele înregistrării</string>
-    <string name="dialog_permissions_location">Aplicația Înregistrare are nevoie de permisiuni de localizare pentru a vă eticheta automat înregistrările pentru a vă ajuta să le organizați</string>
     <string name="dialog_permissions_ask">Cere din nou</string>
     <string name="dialog_permissions_dismiss">Renunţaţi</string>
     <string name="snack_permissions_no_permission">Permisiunile necesare au fost refuzate, activați-le din aplicația Setări pentru a începe înregistrarea</string>
-    <string name="snack_permissions_no_permission_location">Permisiunea de localizare a fost refuzată, activați-o din aplicația Setări pentru a vă eticheta înregistrările</string>
     <string name="main_sound_action">Înregistrare sunet</string>
     <string name="list_title">Înregistrările mele</string>
     <string name="list_error_empty">Toate înregistrările dvs. vor fi afișate aici</string>

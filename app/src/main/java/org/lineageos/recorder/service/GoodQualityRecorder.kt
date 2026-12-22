@@ -19,13 +19,24 @@ class GoodQualityRecorder(private val context: Context) : SoundRecording {
     @RequiresPermission(permission.RECORD_AUDIO)
     @Throws(IOException::class)
     override fun startRecording(file: File) {
-        recorder = MediaRecorder(context).apply {
+        val mediaRecorder = MediaRecorder(context)
+        try {
+        mediaRecorder.apply {
             setOutputFile(file)
             setAudioSource(MediaRecorder.AudioSource.DEFAULT)
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            setAudioSamplingRate(44100)
+            val prefs = org.lineageos.recorder.utils.PreferencesManager(context)
+            setAudioChannels(prefs.audioChannels)
+            setAudioEncodingBitRate(prefs.bitRate)
             prepare()
             start()
+        }
+        recorder = mediaRecorder
+        } catch (e: Exception) {
+            mediaRecorder.release()
+            throw e
         }
     }
 
@@ -42,6 +53,7 @@ class GoodQualityRecorder(private val context: Context) : SoundRecording {
             return false
         } finally {
             it.release()
+            recorder = null
         }
 
         return true
@@ -76,5 +88,5 @@ class GoodQualityRecorder(private val context: Context) : SoundRecording {
 
     override val fileExtension = "m4a"
 
-    override val mimeType = "audio/mp4a-latm"
+    override val mimeType = "audio/mp4"
 }

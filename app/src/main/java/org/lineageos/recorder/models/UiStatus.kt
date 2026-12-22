@@ -9,4 +9,5 @@ enum class UiStatus {
     READY,
     RECORDING,
     PAUSED,
+    SAVING,
 }

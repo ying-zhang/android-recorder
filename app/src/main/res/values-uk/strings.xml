@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Диктофон</string>
+    <string name="app_name">录音</string>
     <string name="share">Поділитися</string>
     <string name="share_selected">Поширити обрані</string>
     <string name="stop">Зупинити</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Запис звуку</string>
     <string name="sound_channel_desc">Постійне сповіщення про запис звуку та сповіщення про завершення</string>
     <string name="settings_title">Параметри</string>
-    <string name="settings_location_message">Позначати записи своїм місцеперебуванням</string>
-    <string name="settings_quality_high">Запис у високій якості</string>
     <string name="dialog_permissions_title">Дозволи</string>
     <string name="dialog_permissions_mic">Диктофону треба доступ до мікрофона для запису звуку</string>
     <string name="dialog_permissions_phone">Диктофону треба доступ до стану телефона, щоб не записувати під час виклику</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Диктофону треба доступ до мікрофона для запису звуку і дозвіл на сповіщення для показу елементів керування записом</string>
     <string name="dialog_permissions_phone_notifications">Диктофону потрібен доступ до стану телефону, щоб не записувати під час виклику, а також дозвіл на сповіщення для показу елементів керування записом</string>
     <string name="dialog_permissions_mic_phone_notifications">Диктофону треба доступ до мікрофона для запису звуку, доступ до стану телефону, щоб не записувати під час виклику, а також дозвіл на сповіщення для показу елементів керування записом</string>
-    <string name="dialog_permissions_location">Диктофону треба доступ до місцеперебування, щоб автоматично позначати записи й допомагати їх упорядковувати</string>
     <string name="dialog_permissions_ask">Запитайте ще раз</string>
     <string name="dialog_permissions_dismiss">Відхилити</string>
     <string name="snack_permissions_no_permission">Відмовлено в необхідних дозволах. Увімкніть їх у налаштуваннях, щоб почати запис</string>
-    <string name="snack_permissions_no_permission_location">Дозвіл визначення місцеперебування відхилено. Увімкніть його в застосунку «Налаштування», щоб позначати ваші записи</string>
     <string name="main_sound_action">Запис звуку</string>
     <string name="list_title">Мої записи</string>
     <string name="list_error_empty">Всі ваші записи буде показано тут</string>

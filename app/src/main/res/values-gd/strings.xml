@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Clàradair</string>
+    <string name="app_name">录音</string>
     <string name="share">Co-roinn</string>
     <string name="share_selected">Co-roinn na thagh thu</string>
     <string name="stop">Cuir stad air</string>
@@ -31,17 +31,13 @@
     <string name="sound_channel_title">Clàradh fuaime</string>
     <string name="sound_channel_desc">Brath maireannach nuair a thèid fuaim a chlàradh agus brath eile nuair a bhios e deiseil</string>
     <string name="settings_title">Roghainnean</string>
-    <string name="settings_location_message">Cuir d’ ionad làithreach ’na thaga ris na clàraidhean agad</string>
-    <string name="settings_quality_high">Clàraich le càileachd àrd</string>
     <string name="dialog_permissions_title">Ceadan</string>
     <string name="dialog_permissions_mic">Feumaidh an clàradair cead dhan mhicreofon airson fuaim a chlàradh</string>
     <string name="dialog_permissions_phone">Feumaidh an clàradair inntrigeadh do staid an fhòn ach nach dèan an aplacaid seo clàradh nuair a bhios tu ann an gairm</string>
     <string name="dialog_permissions_mic_phone">Feumaidh an clàradair cead dhan mhicreofon airson fuaim a chlàradh agus inntrigeadh do staid an fhòn ach nach dèan an aplacaid seo clàradh nuair a bhios tu ann an gairm</string>
-    <string name="dialog_permissions_location">Feumaidh an t-inneal-clàraidh cead air d’ ionad mus cuir e taga fèin-obrachail a chur ris na clàraidhean agad ach an cuireadh tu rian orra nas fhasa</string>
     <string name="dialog_permissions_ask">Faighnich dhìom a-rithist</string>
     <string name="dialog_permissions_dismiss">Leig seachad</string>
     <string name="snack_permissions_no_permission">Chaidh ceadan riatanach a dhiùltadh, cuir an comas iad ann an aplacaid nan roghainnean mus tòisich thu air a’ chlàradh</string>
-    <string name="snack_permissions_no_permission_location">Chaidh an cead dhan ionad a dhiùltadh, cuir an comas e o aplacaid nan “Roghainnean” airson tagaichean a cur ris na clàraidhean agad</string>
     <string name="main_sound_action">Clàraich an fhuaim</string>
     <string name="list_title">Na clàraidhean agam</string>
     <string name="list_error_empty">Thèid na clàraidhean agad uile a shealltainn an-seo</string>

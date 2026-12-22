@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Εγγραφή</string>
+    <string name="app_name">录音</string>
     <string name="share">Κοινή χρήση</string>
     <string name="share_selected">Κοινή χρήση επιλεγμένων</string>
     <string name="stop">Διακοπή</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Εγγραφή ήχου</string>
     <string name="sound_channel_desc">Συνεχής ειδοποίηση κατά την εγγραφή ήχου και ειδοποίηση αφού έχει ολοκληρωθεί</string>
     <string name="settings_title">Ρυθμίσεις</string>
-    <string name="settings_location_message">Προσθέστε ετικέτες στις ηχογραφήσεις σας με την τρέχουσα θέση σας</string>
-    <string name="settings_quality_high">Εγγραφή σε υψηλή ποιότητα</string>
     <string name="dialog_permissions_title">Δικαιώματα</string>
     <string name="dialog_permissions_mic">Η Εγγραφή χρειάζεται πρόσβαση στο μικρόφωνο για την εγγραφή ήχου</string>
     <string name="dialog_permissions_phone">Η Εγγραφή χρειάζεται πρόσβαση στην κατάσταση του τηλεφώνου προκειμένου να μην ηχογραφεί κατά την διάρκεια κλήσεων</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Η Εγγραφή χρειάζεται πρόσβαση στο μικρόφωνο για την εγγραφή ήχου και πρόσβαση στις ειδοποιήσεις για να εμφανίσει τα στοιχεία ελέγχου εγγραφής</string>
     <string name="dialog_permissions_phone_notifications">Η Εγγραφή χρειάζεται πρόσβαση στην κατάσταση του τηλεφώνου προκειμένου να μην ηχογραφεί κατά τη διάρκεια κλήσεων και πρόσβαση στις ειδοποιήσεις για να εμφανίσει τα στοιχεία ελέγχου εγγραφής</string>
     <string name="dialog_permissions_mic_phone_notifications">Η Εγγραφή χρειάζεται πρόσβαση στο μικρόφωνο για την εγγραφή ήχου, πρόσβαση στην κατάσταση του τηλεφώνου προκειμένου να μην ηχογραφεί κατά τη διάρκεια κλήσεων και πρόσβαση στις ειδοποιήσεις για να εμφανίσει τα στοιχεία ελέγχου εγγραφής</string>
-    <string name="dialog_permissions_location">Η Εγγραφή χρειάζεται άδεια τοποθεσίας για αυτόματη προσθήκη ετικετών στις εγγραφές σας για να σας βοηθήσει να τις οργανώσετε</string>
     <string name="dialog_permissions_ask">Ερώτηση ξανά</string>
     <string name="dialog_permissions_dismiss">Παράβλεψη</string>
     <string name="snack_permissions_no_permission">Τα απαραίτητα δικαιώματα απορρίφθηκαν, ενεργοποιήστε τα από τις Ρυθμίσεις για να ξεκινήσει η εγγραφή</string>
-    <string name="snack_permissions_no_permission_location">Η άδεια τοποθεσίας απορρίφθηκε, ενεργοποιήστε την από τις Ρυθμίσεις για να προσθέσετε ετικέτες στις εγγραφές σας</string>
     <string name="main_sound_action">Εγγραφή ήχου</string>
     <string name="list_title">Οι εγγραφές μου</string>
     <string name="list_error_empty">Όλες οι εγγραφές σας θα εμφανίζονται εδώ</string>

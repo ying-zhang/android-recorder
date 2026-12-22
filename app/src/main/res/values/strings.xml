@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Recorder</string>
+    <string name="app_name">录音</string>
 
     <!-- Common actions -->
     <!-- Share action for notification -->
@@ -64,9 +64,7 @@
     <!-- Settings: dialog title -->
     <string name="settings_title">Settings</string>
     <!-- Settings: tag recordings with current location -->
-    <string name="settings_location_message">Tag your recordings with your current position</string>
     <!-- Settings: recording in high quality -->
-    <string name="settings_quality_high">Record in high quality</string>
 
     <!-- Permissions -->
     <!-- Permissions dialog title -->
@@ -74,7 +72,7 @@
     <!-- Message: microphone access denied -->
     <string name="dialog_permissions_mic">Recorder needs microphone permission to record audio</string>
     <!-- Message: phone status denied -->
-    <string name="dialog_permissions_phone">Recorder needs phone status access to prevent this app from recording while you\'re calling</string>
+    <string name="dialog_permissions_phone">Recorder uses phone state access to pause recording automatically during calls</string>
     <!-- Message: notifications permission denied -->
     <string name="dialog_permissions_notifications">Recorder needs notifications permission to show recording controls</string>
     <!-- Message: microphone and phone status access denied -->
@@ -86,7 +84,6 @@
     <!-- Message: microphone and phone status access denied -->
     <string name="dialog_permissions_mic_phone_notifications">Recorder needs microphone permission to record audio, phone status access to prevent this app from recording while you\'re calling, and notifications permission to show recording controls</string>
     <!-- Message: location permission denied -->
-    <string name="dialog_permissions_location">Recorder needs location permission to automatically tag your recordings to help you organize them</string>
     <!-- Permissions dialog action: ask permissions access again -->
     <string name="dialog_permissions_ask">Ask again</string>
     <!-- Permissions dialog action: dismiss dialog -->
@@ -94,7 +91,6 @@
     <!-- No permissions granted error -->
     <string name="snack_permissions_no_permission">Required permissions were denied, enable them from Settings app to start recording</string>
     <!-- User denied location access -->
-    <string name="snack_permissions_no_permission_location">Location permission was denied, enable it from Settings app to tag your recordings</string>
 
     <!-- Main activity -->
     <!-- Sound record title -->
@@ -124,4 +120,127 @@
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
     </plurals>
+
+    <!-- Chinese transcription / editing / marker features -->
+    <string name="sound_record_default_name">Sound record</string>
+    <string name="marker_important">Important</string>
+    <string name="marker_segment">Segment</string>
+    <string name="marker_important_toast">Important marker added</string>
+    <string name="marker_segment_toast">Segment marker added</string>
+    <string name="sound_marker_count">Important %1$d · Segment %2$d</string>
+    <string name="save">Save</string>
+    <string name="settings_filename_template">Filename template</string>
+    <string name="settings_filename_template_label">Template</string>
+    <string name="settings_filename_template_hint">Placeholders: {yy} two-digit year, {yyyy} four-digit year, {MM} month, {dd} day, {HH} hour, {mm} minute, {ss} second, {EEE} Chinese weekday (周一–周日)</string>
+    <string name="settings_storage_folder">Storage folder</string>
+    <string name="settings_storage_folder_label">Storage folder</string>
+    <string name="settings_storage_folder_hint">Default: Recordings. Choose any folder allowed by the system. New recordings are saved directly there; existing recordings stay in their original folders.</string>
+    <string name="settings_transcription">Speech-to-text service</string>
+    <string name="transcription_endpoint">API base URL (OpenAI compatible)</string>
+    <string name="transcription_api_key">API key (optional)</string>
+    <string name="transcription_model">Model name (optional)</string>
+    <string name="transcription_hint">Leave the URL empty to turn this off. Audio is only sent to the URL you enter. A LAN server such as faster-whisper-server works offline.</string>
+    <string name="edit_audio">Edit audio</string>
+    <string name="transcribe">Speech to text</string>
+    <string name="markers">Markers</string>
+    <string name="quick_share">Share to apps</string>
+    <string name="export">Save to Downloads</string>
+    <string name="edit_title">Edit audio</string>
+    <string name="edit_denoise">Noise reduction</string>
+    <string name="edit_gain">Volume boost +6 dB</string>
+    <string name="edit_trim">Trim / cut</string>
+    <string name="edit_wav_only">Editing only works for high-quality WAV recordings. Enable high-quality recording in Settings and record again.</string>
+    <string name="edit_processing">Processing...</string>
+    <string name="edit_done">Saved as a new recording</string>
+    <string name="edit_failed">Failed to process the recording</string>
+    <string name="suffix_denoise">Denoised</string>
+    <string name="suffix_gain">Boosted</string>
+    <string name="suffix_trim">Trimmed</string>
+    <string name="trim_start">Start (seconds)</string>
+    <string name="trim_end">End (seconds, empty = end of recording)</string>
+    <string name="trim_hint">For example start 12.5 and end 90, in seconds.</string>
+    <string name="trim_invalid">Invalid trim range</string>
+    <string name="markers_title">Markers</string>
+    <string name="markers_empty">This recording has no markers</string>
+    <string name="transcribe_not_configured">Set up a speech-to-text service in Settings first</string>
+    <string name="transcribe_running">Transcribing...</string>
+    <string name="transcribe_failed">Transcription failed: %1$s</string>
+    <string name="transcript_title">Transcript</string>
+    <string name="transcript_empty">The transcript is empty</string>
+    <string name="transcript_export">Export TXT</string>
+    <string name="transcript_redo">Redo</string>
+    <string name="transcript_copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="quick_share_none">No WeChat, QQ or DingTalk found. Using system share instead.</string>
+    <string name="quick_share_system">System share</string>
+    <string name="export_done">Recording saved</string>
+    <string name="export_failed">Could not save recording</string>
+
+    <!-- Playback screen -->
+    <string name="playback_add_important">+ Important</string>
+    <string name="playback_add_segment">+ Segment</string>
+    <string name="playback_skip_back">-10s</string>
+    <string name="playback_skip_forward">+10s</string>
+    <string name="playback_time">%1$s / %2$s</string>
+    <string name="playback_chapter_title">Chapter %1$d</string>
+    <string name="playback_chapter_range">%1$s - %2$s · Important %3$d</string>
+    <string name="playback_no_markers">No markers yet. Use the buttons above to mark important moments or split chapters.</string>
+    <string name="playback_delete_marker_title">Delete marker</string>
+    <string name="playback_delete_marker_message">Delete this marker?</string>
+    <string name="playback_delete_segment_message">Deleting a segment marker merges this chapter into the previous one.</string>
+    <string name="playback_load_failed">Cannot open this recording</string>
+    <string name="playback_waveform">Waveform. Tap or drag to seek</string>
+    <string name="recently_deleted">Recently deleted</string>
+    <string name="move_to_recently_deleted">Move to recently deleted</string>
+    <string name="move_selected_to_recently_deleted">Move to recently deleted</string>
+    <string name="playback_loop">Loop playback</string>
+    <string name="playback_notification_channel">Audio playback</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete forever</string>
+    <string name="recording_restored">Recording restored</string>
+    <string name="restore_failed">Could not restore recording</string>
+    <string name="recording_deleted">Recording permanently deleted</string>
+    <string name="delete_forever_failed">Could not delete recording</string>
+        <string name="recycle_bin_load_failed">Could not load recycle bin</string>
+<string name="recently_deleted_empty">No recently deleted recordings</string>
+    <string name="delete_forever_confirm">Permanently delete this recording? This cannot be undone.</string>
+
+    <!-- Review fixes -->
+    <string name="sound_recording_title_saving">Saving…</string>
+    <string name="recording_save_failed_title">Could not save recording</string>
+    <string name="recording_save_failed_message">The recording could not be saved. Finalized temporary files are retained and will be retried when Recorder next starts. Free storage space or check directory access, then reopen the app.</string>
+    <string name="recording_start_failed_title">Could not start recording</string>
+    <string name="recording_start_failed">Could not start recording. Check the microphone permission and try again.</string>
+    <string name="recording_completed_title">Recording complete</string>
+    <string name="dialog_permissions_open_settings">Open app settings</string>
+    <string name="snack_permissions_phone_denied">Phone state permission was denied, so recordings will not pause automatically during calls.</string>
+    <string name="settings_storage_folder_summary">Save directly to Recordings or a folder you choose</string>
+    <string name="settings_quality_summary">M4A / AAC · 44.1 kHz</string>
+    <string name="settings_quality_low">Low · 64 kbps</string>
+    <string name="settings_quality_standard">Standard · 128 kbps</string>
+    <string name="settings_quality_high">Clear · 192 kbps</string>
+    <string name="settings_rename_after_recording">Prompt to rename after recording</string>
+    <string name="settings_use_earpiece">Play through earpiece (reopen recording to apply)</string>
+    <string name="settings_pause_on_call">Pause automatically during calls (requires phone state permission)</string>
+    <string name="settings_recently_deleted_note">Deleted recordings can be restored or permanently deleted from Recently deleted. Files in a custom folder are retained there until permanent deletion.</string>
+    <string name="settings_template_example">Placeholders: {yy} two-digit year, {yyyy} four-digit year, {MM} month, {dd} day, {HH} hour, {mm} minute, {ss} second, {EEE} Chinese weekday (周一–周日). Example: {yy}{MM}{dd}_{HH}{mm}{ss}_{EEE}</string>
+    <string name="recycle_bin_remaining_days">Expires in %1$d days</string>
+    <string name="delete_failed">Could not delete recording</string>
+    <string name="rename_failed">Could not rename recording</string>
+    <string name="list_item_selected">Selected</string>
+    <string name="list_item_not_selected">Not selected</string>
+    <string name="search">Search</string>
+    <string name="search_hint">Search recordings</string>
+    <string name="no_search_results">No matching recordings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_mode">Theme</string>
+    <string name="settings_theme_color">Accent color</string>
+    <string name="settings_recording">Recording</string>
+    <string name="settings_channels">Channels</string>
+    <string name="settings_bitrate">Bitrate</string>
+    <string name="settings_playback">Playback</string>
+    <string name="settings_folder_failed">Cannot use this folder. Choose a writable folder and grant access.</string>
+    <string name="stereo_unavailable">This device cannot start stereo recording. Try mono in Settings.</string>
+    <string name="open_recording">Open recording</string>
 </resources>

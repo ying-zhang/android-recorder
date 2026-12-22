@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Registradora</string>
+    <string name="app_name">录音</string>
     <string name="share">Cumpartzi</string>
     <string name="share_selected">Cumpartzi sa seletzione</string>
     <string name="stop">Firma</string>
@@ -30,13 +30,9 @@
     <string name="sound_last_title">Ùrtima registratzione</string>
     <string name="sound_channel_title">Registratzione àudio</string>
     <string name="settings_title">Cunfiguratziones</string>
-    <string name="settings_location_message">Eticheta is registratziones tuas cun sa positzione atuale</string>
-    <string name="settings_quality_high">Registra in calidade arta</string>
     <string name="dialog_permissions_title">Permissos</string>
-    <string name="dialog_permissions_location">Su registradore tenet bisòngiu de permissu pro atzèdere a sa positzione in manera de etichetare is registratziones e ti agiudare a ddas organizare</string>
     <string name="dialog_permissions_ask">Torra a preguntare</string>
     <string name="dialog_permissions_dismiss">Iscarta</string>
-    <string name="snack_permissions_no_permission_location">Permissu de positzione denegadu. Ativa·ddu dae s\'aplicatzione Cunfiguratzione pro etichetare is registratziones tuas</string>
     <string name="main_sound_action">Registra su sonu</string>
     <string name="list_title">Is registratziones mias</string>
     <string name="list_error_empty">Totu is registratziones tuas ant a èssere mustradas inoghe</string>

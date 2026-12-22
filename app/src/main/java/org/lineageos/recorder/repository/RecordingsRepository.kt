@@ -2,92 +2,96 @@
  * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.lineageos.recorder.repository
 
-import android.content.ContentValues
 import android.content.Context
-import android.os.Build
-import android.provider.MediaStore
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.lineageos.recorder.R
 import org.lineageos.recorder.flow.RecordingsFlow
+import org.lineageos.recorder.models.Marker
+import org.lineageos.recorder.utils.PreferencesManager
 import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
 
 object RecordingsRepository {
-    private val LOG_TAG = this::class.simpleName!!
+    private const val TAG = "RecordingsRepository"
+    private val saving = Mutex()
 
-    private const val ARTIST = "Recorder"
+    fun recordings(context: Context) = combine(
+        RecordingsFlow(context).flowData(), DocumentRecordings.changes, RecentRecordingCopies.changes
+    ) { media, _, _ ->
+        val hidden = DocumentRecordings.mediaIds(context) + RecentRecordingCopies.hiddenMediaIds(context)
+        (media.filterNot { android.content.ContentUris.parseId(it.uri) in hidden }
+            + DocumentRecordings.list(context)).sortedByDescending { it.dateAdded }
+    }.flowOn(Dispatchers.IO)
 
-    private const val ALBUM = "Sound records"
-
-    private const val PATH = "Recordings/${ALBUM}"
-    private const val PATH_LEGACY = "Music/${ALBUM}"
-
-    fun recordings(context: Context) = RecordingsFlow(context).flowData()
-
+    /** Journals the finalized source before copying. Never deletes it on failure.
+     * Custom directories hold the original; MediaStore keeps a bounded redundant copy.
+     * A fallback MediaStore original is never included in the evictable cache.
+     */
     suspend fun addRecordingToContentProvider(
-        context: Context, file: File, mimeType: String
-    ) = withContext(Dispatchers.IO) {
-        val contentResolver = context.contentResolver
-
-        val uri = contentResolver.insert(
-            MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
-            buildCv(file, mimeType)
-        ) ?: run {
-            Log.e(LOG_TAG, "Failed to insert ${file.absoluteFile}")
-
-            return@withContext null
-        }
-
-        return@withContext try {
-            contentResolver.openFileDescriptor(
-                uri, "w", null
-            )?.use { pfd ->
-                FileOutputStream(pfd.fileDescriptor).use { oStream ->
-                    file.inputStream().use { iStream ->
-                        iStream.copyTo(oStream)
-                    }
-                }
-                val values = ContentValues().apply {
-                    put(MediaStore.MediaColumns.IS_PENDING, 0)
-                }
-                contentResolver.update(uri, values, null, null)
-                try {
-                    file.delete()
-                } catch (e: IOException) {
-                    Log.w(LOG_TAG, "Failed to delete tmp file")
-                }
-
-                uri.toString()
+        context: Context, file: File, mimeType: String, markers: List<Marker> = emptyList(), session: String? = null
+    ): String? = withContext(Dispatchers.IO) {
+        saving.withLock {
+            try {
+                PendingRecordings.remember(file, mimeType, markers, session)
+                publish(context, file, mimeType, markers, PreferencesManager(context).storageTree, session)
+            } catch (failure: Exception) {
+                Log.e(TAG, "Recording retained for recovery: ${file.name}", failure)
+                null
             }
-        } catch (e: IOException) {
-            Log.e(LOG_TAG, "Failed to write into MediaStore", e)
-
-            null
         }
     }
 
-    private fun buildCv(file: File, mimeType: String) = ContentValues().apply {
-        val name = file.name
+    private fun publish(context: Context, file: File, mime: String, markers: List<Marker>, tree: Uri?, session: String? = null): String {
+        val preferences = PreferencesManager(context)
+        val document = tree?.let {
+            runCatching { Uri.parse(DocumentRecordings.save(context, it, file, mime)) }
+                .onFailure { Log.e(TAG, "Selected directory unavailable; falling back to Recordings", it) }
+                .getOrNull()
+        }
+        val uri = document ?: MediaStoreRecordings.save(context, file, mime)
+        preferences.saveMarkers(uri.toString(), markers)
+        if (document != null) {
+            val copy = runCatching { RecentRecordingCopies.retain(context, document, file, mime) }
+                .onFailure { Log.w(TAG, "Original saved; could not retain a safety copy", it) }
+                .getOrNull()
+            if (copy != null) preferences.saveMarkers(copy.toString(), markers)
+            else message(context, R.string.recording_copy_unavailable)
+        } else if (tree != null) message(context, R.string.recording_saved_fallback)
+        if (session != null) RecordingResults.complete(context, session, uri.toString())
+        PendingRecordings.complete(file)
+        return uri.toString()
+    }
 
-        put(MediaStore.Audio.Media.DISPLAY_NAME, name)
-        put(MediaStore.Audio.Media.TITLE, name)
-        put(MediaStore.Audio.Media.MIME_TYPE, mimeType)
-        put(MediaStore.Audio.Media.ARTIST, ARTIST)
-        put(MediaStore.Audio.Media.ALBUM, ALBUM)
-        put(MediaStore.Audio.Media.DATE_ADDED, System.currentTimeMillis() / 1000L)
-        put(
-            MediaStore.Audio.Media.RELATIVE_PATH,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PATH
-            } else {
-                PATH_LEGACY
+    /** Startup retries only finalized, journaled files, to a safe ordinary MediaStore original. */
+    suspend fun recoverPending(context: Context) = withContext(Dispatchers.IO) {
+        saving.withLock {
+            runCatching { RecentRecordingCopies.maintain(context) }
+                .onFailure { Log.w(TAG, "Could not maintain recent copies", it) }
+            var recovered = 0
+            for (entry in PendingRecordings.entries(context)) {
+                runCatching { publish(context, entry.file, entry.mime, entry.markers, null, entry.session) }
+                    .onSuccess { recovered++ }
+                    .onFailure { Log.w(TAG, "Recovery deferred for ${entry.file.name}", it) }
             }
-        )
-        put(MediaStore.Audio.Media.IS_PENDING, 1)
+            if (recovered > 0) message(context, R.string.recordings_recovered)
+            if (PendingRecordings.entries(context).isNotEmpty()) message(context, R.string.recordings_pending)
+        }
+    }
+
+    private fun message(context: Context, text: Int) {
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(context.applicationContext, text, Toast.LENGTH_LONG).show()
+        }
     }
 }

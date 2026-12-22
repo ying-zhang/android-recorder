@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Gravador</string>
+    <string name="app_name">录音</string>
     <string name="share">Compartir</string>
     <string name="share_selected">Compartir seleccionadas</string>
     <string name="stop">Deter</string>
@@ -31,17 +31,13 @@
     <string name="sound_channel_title">Gravación de son</string>
     <string name="sound_channel_desc">Notificación persistente durante a gravación de son e notificación ao se completar</string>
     <string name="settings_title">Configuración</string>
-    <string name="settings_location_message">Etiqueta as túas gravacións coa túa localización actual</string>
-    <string name="settings_quality_high">Gravar en alta calidade</string>
     <string name="dialog_permissions_title">Permisos</string>
     <string name="dialog_permissions_mic">Gravadora necesita permisos para acceder ao micrófono e poder gravar o audio</string>
     <string name="dialog_permissions_phone">O gravador de son precisa acceder ao estado do teléfono para evitar que este grave mentres estás a chamar</string>
     <string name="dialog_permissions_mic_phone">O gravador precisa permisos para o micrófono para gravar audio mais ó estado do teléfono para evitar que este grave mentres estás a chamar</string>
-    <string name="dialog_permissions_location">O gravador precisa do permiso de localización para etiquetar automaticamente as túas gravacións e axudar a organizalas</string>
     <string name="dialog_permissions_ask">Preguntar de novo</string>
     <string name="dialog_permissions_dismiss">Rexeitar</string>
     <string name="snack_permissions_no_permission">Os permisos necesarios denegaronse, ao actívalos desde a aplicación de Axustes para iniciar a grabación</string>
-    <string name="snack_permissions_no_permission_location">Denegouse o permiso de localización, actívao nos Axustes da aplicación para etiquetar as túas gravacións</string>
     <string name="main_sound_action">Gravar son</string>
     <string name="list_title">As miñas gravacións</string>
     <string name="list_error_empty">Todas as túas gravacións amosaranse aquí</string>

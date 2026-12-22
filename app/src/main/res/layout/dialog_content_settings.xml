@@ -9,16 +9,18 @@
     android:padding="?dialogPreferredPadding"
     android:orientation="vertical">
 
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/locationSwitch"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/settings_location_message" />
 
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/highQualitySwitch"
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/settings_quality_high" />
+        android:paddingTop="16dp"
+        android:text="@string/settings_filename_template" />
+
+    <EditText
+        android:id="@+id/fileNameTemplateEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:hint="{yy}{MM}{dd}_{HH}{mm}{ss}_{EEE}" />
 
 </LinearLayout>

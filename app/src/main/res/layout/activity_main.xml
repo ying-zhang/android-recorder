@@ -39,15 +39,16 @@
         style="@style/Widget.Material3.FloatingActionButton.Large.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="24dp"
         android:clipToPadding="false"
         android:contentDescription="@string/main_sound_action"
         android:src="@drawable/ic_mic"
-        app:backgroundTint="?attr/colorSurface"
+        app:backgroundTint="?attr/colorError"
+        app:fabCustomSize="72dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:tint="?attr/colorOnSurface" />
+        app:layout_constraintStart_toEndOf="@id/pauseResumeImageView"
+        app:tint="?attr/colorOnError" />
 
     <org.lineageos.recorder.ui.WaveFormView
         android:id="@+id/recordingWaveFormView"
@@ -61,39 +62,40 @@
         app:maxAudioValue="@integer/max_audio_value"
         tools:visibility="visible" />
 
-    <ImageView
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/pauseResumeImageView"
-        style="@style/AppTheme.ImageButton"
-        android:contentDescription="@null"
+        style="@style/Widget.Material3.FloatingActionButton.Large.Primary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/pause"
+        android:layout_marginEnd="40dp"
         android:visibility="gone"
+        app:backgroundTint="?attr/colorPrimaryContainer"
+        app:fabCustomSize="72dp"
         app:layout_constraintBottom_toBottomOf="@id/floatingActionButton"
         app:layout_constraintEnd_toStartOf="@id/floatingActionButton"
+        app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/floatingActionButton"
-        app:tint="?attr/colorOnBackground"
+        app:tint="?attr/colorOnPrimaryContainer"
         tools:src="@drawable/avd_pause_to_play"
         tools:visibility="visible" />
 
-    <ImageView
-        android:id="@+id/openSoundListImageView"
-        style="@style/AppTheme.ImageButton"
-        android:contentDescription="@string/sound_last_title"
-        android:src="@drawable/ic_library_music"
-        app:layout_constraintBottom_toBottomOf="@id/floatingActionButton"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/settingsImageView"
-        app:layout_constraintTop_toTopOf="@id/floatingActionButton"
-        app:tint="?attr/colorOnBackground" />
 
-    <ImageView
-        android:id="@+id/settingsImageView"
-        style="@style/AppTheme.ImageButton"
-        android:contentDescription="@string/sound_last_title"
-        android:src="@drawable/ic_settings"
-        app:layout_constraintBottom_toBottomOf="@id/floatingActionButton"
-        app:layout_constraintEnd_toStartOf="@+id/openSoundListImageView"
-        app:layout_constraintStart_toEndOf="@id/floatingActionButton"
-        app:layout_constraintTop_toTopOf="@id/floatingActionButton"
-        app:tint="?attr/colorOnBackground" />
-
+    <LinearLayout
+        android:id="@+id/markButtons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/recordingWaveFormView"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.material.button.MaterialButton android:id="@+id/markImportantButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/playback_add_important" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/markSegmentButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/playback_add_segment" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">خاتىرىلىگۈچ</string>
+    <string name="app_name">录音</string>
     <string name="share">ھەمبەھىر</string>
     <string name="share_selected">تاللانغاننى ھەمبەھىرلە</string>
     <string name="stop">توختا</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">ئۈنگە ئېلىش</string>
     <string name="sound_channel_desc">ئۈنگە ئېلىش ۋە ئۇقتۇرۇش تاماملانغاندىن كېيىن خاتىرىلەش ئۇقتۇرۇشىنى داۋاملاشتۇرىدۇ</string>
     <string name="settings_title">تەڭشەك</string>
-    <string name="settings_location_message">نۆۋەتتىكى ئورنىڭىز بىلەن خاتىرىگە بەلگە سالىدۇ</string>
-    <string name="settings_quality_high">يۇقىرى سۈپەتتە خاتىرىلەش</string>
     <string name="dialog_permissions_title">ئىجازەت</string>
     <string name="dialog_permissions_mic">ئۈنئالغۇ ئاۋاز خاتىرىلەش ئۈچۈن مىكروفوننىڭ ئىجازىتىگە موھتاج</string>
     <string name="dialog_permissions_phone">تېلېفوندا سۆزلىشىۋاتقاندا ئۈنگە ئېلىشنىڭ ئالدىنى ئېلىش ئۈچۈن ئۈنئالغۇ تېلېفون ھالىتىنى زىيارەت قىلىش ئىجازىتىگە ئېھتىياجلىق</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">ئۈنئالغۇ ئۈنگە ئېلىش تىزگىنىنى كۆرسىتىشتە ئۇقتۇرۇش  ئىجازىتىگە، ئۈن ئېلىشتا مىكروفون ئىجازىتىگە ئېھتىياجلىق.</string>
     <string name="dialog_permissions_phone_notifications"> تېلېفوندا سۆزلىشىۋاتقاندا ئۈنگە ئېلىشنىڭ ئالدىنى ئېلىش ئۈچۈن ئۈنئالغۇنىڭ تېلېفون ھالىتىنى زىيارەت قىلىش ئىجازىتىگە ھەمدە ئۈنگە ئېلىش تىزگىنىنى كۆرسىتىش ئۈچۈن ئۇقتۇرۇش ئىجازىتىگە ئېھتىياجلىق.</string>
     <string name="dialog_permissions_mic_phone_notifications">ئۈنگە ئېلىش ئۈچۈن مىكروفون ئىجازىتىگە، تېلېفوندا سۆزلىشىۋاتقاندا ئۈنگە ئېلىشنىڭ ئالدىنى ئېلىش ئۈچۈن تېلېفون ھالىتىنى زىيارەت قىلىش ئىجازىتىگە ھەمدە ئۈنگە ئېلىش تىزگىنىنى كۆرسىتىش ئۈچۈن ئۇقتۇرۇش ئىجازىتىگە ئېھتىياجلىق.</string>
-    <string name="dialog_permissions_location">ئۈنئالغۇ سىزگە ياردەملىشىپ ئۈن خاتىرىلىرىگە ئۆزلۈكىدىن بەلگە قويۇپ تەشكىللىشى ئۈچۈن ئورۇن ئىجازىتىگە ئېھتىياجلىق</string>
     <string name="dialog_permissions_ask">قايتا سورا</string>
     <string name="dialog_permissions_dismiss">پەرۋا قىلما</string>
     <string name="snack_permissions_no_permission">زۆرۈر ئىجازەت رەت قىلىنغان، ئەپنىڭ ئۇن ئېلىشنى باشلىشى ئۈچۈن ئۇلارنى تەڭشەكتىن قوزغىتىش كېرەك</string>
-    <string name="snack_permissions_no_permission_location">ئورۇن ئىجازىتى رەت قىلىندى، ئەپنىڭ ئۈن خاتىرىڭىزگە بەلگە سېلىشى ئۈچۈن تەڭشەكتىن قوزغىتىش كېرەك</string>
     <string name="main_sound_action">ئاۋاز خاتىرىلە</string>
     <string name="list_title">خاتىرەم</string>
     <string name="list_error_empty">بارلىق ئۈن خاتىرىلىرىڭىز بۇ جايدا كۆرۈنىدۇ</string>

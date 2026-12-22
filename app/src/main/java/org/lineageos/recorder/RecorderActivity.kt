@@ -5,12 +5,10 @@
 
 package org.lineageos.recorder
 
-import android.content.BroadcastReceiver
 import android.content.ComponentName
-import android.content.Context
 import android.content.DialogInterface
+import android.net.Uri
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.ServiceConnection
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
@@ -22,10 +20,8 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import android.provider.MediaStore
-import android.telephony.TelephonyManager
 import android.text.format.DateUtils
 import android.view.View
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -42,17 +38,12 @@ import kotlinx.coroutines.launch
 import org.lineageos.recorder.models.UiStatus
 import org.lineageos.recorder.service.SoundRecorderService
 import org.lineageos.recorder.ui.WaveFormView
-import org.lineageos.recorder.utils.LocationHelper
-import org.lineageos.recorder.utils.OnBoardingHelper
+import org.lineageos.recorder.utils.FileNameTemplate
 import org.lineageos.recorder.utils.PermissionManager
 import org.lineageos.recorder.utils.PreferencesManager
 import org.lineageos.recorder.utils.Utils
 import org.lineageos.recorder.viewmodels.RecordingsViewModel
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeFormatterBuilder
-import java.time.temporal.ChronoUnit
-import java.util.Locale
 import kotlin.reflect.safeCast
 
 class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
@@ -63,31 +54,24 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
     private val contentView by lazy { findViewById<View>(android.R.id.content) }
     private val elapsedTimeText by lazy { findViewById<TextView>(R.id.elapsedTimeTextView) }
     private val floatingActionButton by lazy { findViewById<FloatingActionButton>(R.id.floatingActionButton) }
-    private val openSoundListImageView by lazy { findViewById<ImageView>(R.id.openSoundListImageView) }
-    private val pauseResumeImageView by lazy { findViewById<ImageView>(R.id.pauseResumeImageView) }
+    private val pauseResumeImageView by lazy { findViewById<FloatingActionButton>(R.id.pauseResumeImageView) }
     private val recordingWaveFormView by lazy { findViewById<WaveFormView>(R.id.recordingWaveFormView) }
-    private val settingsImageView by lazy { findViewById<ImageView>(R.id.settingsImageView) }
     private val titleTextView by lazy { findViewById<TextView>(R.id.titleTextView) }
 
-    private val locationHelper by lazy { LocationHelper(this) }
     private val permissionManager by lazy { PermissionManager(this) }
     private val preferencesManager by lazy { PreferencesManager(this) }
 
+    private lateinit var sessionId: String
+    private var resultUri: Uri? = null
+    private var resultDialog: androidx.appcompat.app.AlertDialog? = null
+    private val results get() = org.lineageos.recorder.repository.RecordingResults
+    private var autoStartRequested = false
     private var returnAudio = false
     private var hasRecordedAudio = false
+    private var recordingFailed = false
+    private var startPending = false
 
     private var uiStatus = UiStatus.READY
-
-    private val telephonyReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (TelephonyManager.ACTION_PHONE_STATE_CHANGED == intent.action) {
-                val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
-                if (TelephonyManager.EXTRA_STATE_OFFHOOK == state) {
-                    togglePause()
-                }
-            }
-        }
-    }
 
     private val messenger = Messenger(object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
@@ -95,6 +79,12 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
                 SoundRecorderService.MSG_UI_STATUS -> setStatus(msg.obj as UiStatus)
                 SoundRecorderService.MSG_SOUND_AMPLITUDE -> setVisualizerAmplitude(msg.obj as Int)
                 SoundRecorderService.MSG_TIME_ELAPSED -> setElapsedTime(msg.obj as Long)
+                SoundRecorderService.MSG_RECORDING_SAVED -> {
+                    resultUri = (msg.obj as? String)?.let(Uri::parse)
+                    hasRecordedAudio = resultUri != null
+                }
+                SoundRecorderService.MSG_RECORDING_FAILED -> recordingFailed = true
+                SoundRecorderService.MSG_RECORDING_START_FAILED -> showStartFailed(msg.obj as Int)
                 else -> super.handleMessage(msg)
             }
         }
@@ -129,18 +119,25 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        sessionId = savedInstanceState?.getString("session_id")
+            ?: results.active(this) ?: java.util.UUID.randomUUID().toString()
+        resultUri = savedInstanceState?.getString("result_uri")?.let(Uri::parse)
+        hasRecordedAudio = resultUri != null
+        autoStartRequested = savedInstanceState == null && intent.getBooleanExtra(EXTRA_START_RECORDING, false)
+        intent.removeExtra(EXTRA_START_RECORDING)
         // Setup edge-to-edge
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         floatingActionButton.setOnClickListener { toggleSoundRecorder() }
         pauseResumeImageView.setOnClickListener { togglePause() }
-        openSoundListImageView.setOnClickListener { openList() }
-        settingsImageView.setOnClickListener { openSettings() }
 
         ViewCompat.setOnApplyWindowInsetsListener(contentView) { _, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 
             contentView.updatePadding(
+                top = insets.top,
+                left = insets.left,
+                right = insets.right,
                 bottom = insets.bottom,
             )
 
@@ -149,36 +146,23 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
 
         if (MediaStore.Audio.Media.RECORD_SOUND_ACTION == intent.action) {
             returnAudio = true
-            openSoundListImageView.isVisible = false
-            settingsImageView.isVisible = false
         }
 
+        findViewById<View>(R.id.markImportantButton).setOnClickListener { mark(SoundRecorderService.ACTION_MARK_IMPORTANT) }
+        findViewById<View>(R.id.markSegmentButton).setOnClickListener { mark(SoundRecorderService.ACTION_MARK_SEGMENT) }
         doBindService()
-
-        OnBoardingHelper.onBoardList(this, openSoundListImageView)
-        OnBoardingHelper.onBoardSettings(this, settingsImageView)
     }
 
     public override fun onDestroy() {
         doUnbindService()
+        resultDialog?.dismiss()
         super.onDestroy()
     }
 
-    override fun onStart() {
-        super.onStart()
-
-        ContextCompat.registerReceiver(
-            this,
-            telephonyReceiver,
-            IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
-    }
-
-    override fun onStop() {
-        unregisterReceiver(telephonyReceiver)
-
-        super.onStop()
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("session_id", sessionId)
+        outState.putString("result_uri", resultUri?.toString())
     }
 
     override fun onRequestPermissionsResult(
@@ -199,11 +183,51 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
 
     private fun setStatus(status: UiStatus) {
         applyUiStatus(status)
+        if (autoStartRequested) {
+            autoStartRequested = false
+            if (status == UiStatus.READY) toggleSoundRecorder()
+        }
+        if (status != UiStatus.READY) return
 
-        if (returnAudio && hasRecordedAudio) {
+        results.read(this, sessionId)?.let { result ->
+            resultUri = result.uri?.let(Uri::parse)
+            hasRecordedAudio = resultUri != null
+            recordingFailed = resultUri == null
+        }
+        if (recordingFailed) {
+            recordingFailed = false
+            hasRecordedAudio = false
+            showSaveFailed()
+            return
+        }
+
+        if (!hasRecordedAudio) return
+        if (returnAudio) {
             Utils.cancelShareNotification(this)
             promptUser()
+        } else {
+            hasRecordedAudio = false
+            startActivity(Intent(this, ListActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            results.acknowledge(this, sessionId)
+            finish()
         }
+    }
+
+    private fun showSaveFailed() {
+        if (resultDialog?.isShowing == true) return
+        resultDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.recording_save_failed_title)
+            .setMessage(R.string.recording_save_failed_message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> results.acknowledge(this, sessionId) }
+            .show()
+    }
+
+    private fun showStartFailed(message: Int) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.recording_start_failed_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun setVisualizerAmplitude(amplitude: Int) {
@@ -221,25 +245,42 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
     }
 
     private fun toggleSoundRecorder() {
-        if (permissionManager.requestEssentialPermissions()) {
-            return
-        }
+        when (uiStatus) {
+            UiStatus.READY -> {
+                if (permissionManager.requestEssentialPermissions()) return
+                if (startPending) return
+                startPending = true
+                sessionId = java.util.UUID.randomUUID().toString()
+                resultUri = null
+                lifecycleScope.launch {
+                    startPending = false
+                    if (uiStatus != UiStatus.READY) return@launch
+                    startService(
+                        Intent(this@RecorderActivity, SoundRecorderService::class.java)
+                            .setAction(SoundRecorderService.ACTION_START)
+                            .putExtra(SoundRecorderService.EXTRA_SESSION_ID, sessionId)
+                            .putExtra(
+                                SoundRecorderService.EXTRA_FILE_NAME,
+                                newRecordFileName()
+                            )
+                    )
+                }
+            }
 
-        if (uiStatus == UiStatus.READY) {
-            // Start
-            startService(
-                Intent(this, SoundRecorderService::class.java)
-                    .setAction(SoundRecorderService.ACTION_START)
-                    .putExtra(SoundRecorderService.EXTRA_FILE_NAME, newRecordFileName)
-            )
-        } else {
-            // Stop
-            startService(
-                Intent(this, SoundRecorderService::class.java)
-                    .setAction(SoundRecorderService.ACTION_STOP)
-            )
-            hasRecordedAudio = true
+            UiStatus.RECORDING, UiStatus.PAUSED -> {
+                startService(
+                    Intent(this, SoundRecorderService::class.java)
+                        .setAction(SoundRecorderService.ACTION_STOP)
+                )
+            }
+
+            UiStatus.SAVING -> Unit
         }
+    }
+
+    private fun mark(action: String) {
+        if (uiStatus != UiStatus.RECORDING && uiStatus != UiStatus.PAUSED) return
+        startService(Intent(this, SoundRecorderService::class.java).setAction(action))
     }
 
     private fun togglePause() {
@@ -254,20 +295,35 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
                     .setAction(SoundRecorderService.ACTION_RESUME)
             )
 
-            UiStatus.READY -> {}
+            UiStatus.READY, UiStatus.SAVING -> {}
         }
     }
 
     private fun applyUiStatus(status: UiStatus) {
         uiStatus = status
+        val isActive = status == UiStatus.RECORDING || status == UiStatus.PAUSED
+        findViewById<View>(R.id.markButtons).isVisible = isActive
+        floatingActionButton.isEnabled = status != UiStatus.SAVING
+        recordingWaveFormView.setPaused(status != UiStatus.RECORDING)
+
         if (UiStatus.READY == status) {
             titleTextView.text = getString(R.string.main_sound_action)
             floatingActionButton.setImageResource(R.drawable.ic_mic)
+            floatingActionButton.contentDescription = getString(R.string.main_sound_action)
             elapsedTimeText.isVisible = false
+            recordingWaveFormView.isVisible = false
+            pauseResumeImageView.isVisible = false
+            recordingWaveFormView.setAmplitude(0)
+        } else if (UiStatus.SAVING == status) {
+            titleTextView.text = getString(R.string.sound_recording_title_saving)
+            floatingActionButton.setImageResource(R.drawable.ic_stop)
+            floatingActionButton.contentDescription = getString(R.string.sound_recording_title_saving)
+            elapsedTimeText.isVisible = true
             recordingWaveFormView.isVisible = false
             pauseResumeImageView.isVisible = false
         } else {
             floatingActionButton.setImageResource(R.drawable.ic_stop)
+            floatingActionButton.contentDescription = getString(R.string.stop)
             elapsedTimeText.isVisible = true
             recordingWaveFormView.isVisible = true
             recordingWaveFormView.setAmplitude(0)
@@ -317,46 +373,40 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
         }
     }
 
-    private fun openSettings() {
-        val intent = Intent(this, DialogActivity::class.java)
-            .putExtra(
-                DialogActivity.EXTRA_IS_RECORDING,
-                uiStatus != UiStatus.READY
-            )
-        startActivity(intent)
-    }
-
-    private fun openList() {
-        startActivity(Intent(this, ListActivity::class.java))
-    }
-
     private fun confirmLastResult() {
-        val resultIntent = Intent().setData(preferencesManager.lastItemUri)
+        val resultIntent = Intent().setData(resultUri)
             .setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         setResult(RESULT_OK, resultIntent)
+        results.acknowledge(this, sessionId)
         finish()
     }
 
     private fun discardLastResult() {
-        preferencesManager.lastItemUri?.let {
-            lifecycleScope.launch {
-                model.deleteRecordings(it)
-                preferencesManager.lastItemUri = null
-            }
+        val uri = resultUri ?: return
+        lifecycleScope.launch {
+            val deleted = model.deleteRecordings(uri)
+            if (deleted) {
+                if (preferencesManager.lastItemUri == uri) preferencesManager.lastItemUri = null
+                results.acknowledge(this@RecorderActivity, sessionId)
+                cancelResult(true)
+            } else android.widget.Toast.makeText(this@RecorderActivity,
+                R.string.delete_failed, android.widget.Toast.LENGTH_LONG).show()
         }
-        cancelResult(true)
     }
 
     private fun cancelResult(quit: Boolean) {
         setResult(RESULT_CANCELED, Intent())
         hasRecordedAudio = false
+        resultUri = null
+        results.acknowledge(this, sessionId)
         if (quit) {
             finish()
         }
     }
 
     private fun promptUser() {
-        MaterialAlertDialogBuilder(this)
+        if (resultDialog?.isShowing == true) return
+        resultDialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.confirm_result_title)
             .setMessage(R.string.confirm_result_message)
             .setPositiveButton(R.string.confirm) { _: DialogInterface?, _: Int ->
@@ -372,23 +422,16 @@ class RecorderActivity : AppCompatActivity(R.layout.activity_main) {
             .show()
     }
 
-    private val newRecordFileName: String
-        get() {
-            val tag = locationHelper.currentLocationName ?: FILE_NAME_FALLBACK
-            val formatter = DateTimeFormatterBuilder()
-                .append(DateTimeFormatter.ISO_LOCAL_DATE)
-                .appendLiteral(' ')
-                .append(DateTimeFormatter.ISO_LOCAL_TIME)
-                .toFormatter(Locale.getDefault())
-            val now = LocalDateTime.now()
-            return String.format(
-                FILE_NAME_BASE, tag,
-                formatter.format(now.truncatedTo(ChronoUnit.SECONDS))
-            ) + ".%1\$s"
-        }
+    private fun newRecordFileName(): String {
+        val fallback = getString(R.string.sound_record_default_name)
+        val now = LocalDateTime.now()
+        val rendered = FileNameTemplate.render(
+            preferencesManager.fileNameTemplate, now, fallback
+        )
+        return "$rendered.%1\$s"
+    }
 
     companion object {
-        private const val FILE_NAME_BASE = "%1\$s (%2\$s)"
-        private const val FILE_NAME_FALLBACK = "Sound record"
+        const val EXTRA_START_RECORDING = "start_recording"
     }
 }

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Trình ghi lại</string>
+    <string name="app_name">录音</string>
     <string name="share">Chia sẻ</string>
     <string name="share_selected">Chia sẻ mục đã chọn</string>
     <string name="stop">Dừng</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Trình ghi âm</string>
     <string name="sound_channel_desc">Thông báo liên tục khi ghi âm và thông báo sau khi hoàn tất</string>
     <string name="settings_title">Cài đặt</string>
-    <string name="settings_location_message">Gắn thẻ các bản ghi với vị trí hiện tại của bạn</string>
-    <string name="settings_quality_high">Ghi lại với chất lượng cao</string>
     <string name="dialog_permissions_title">Quyền truy cập</string>
     <string name="dialog_permissions_mic">Trình ghi lại cần quyền micro để ghi lại âm thanh</string>
     <string name="dialog_permissions_phone">Trình ghi lại cần truy cập trạng thái điện thoại để ngăn ứng dụng này ghi âm khi bạn đang gọi</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Máy ghi âm cần quyền sử dụng micrô để ghi âm thanh và quyền thông báo để hiển thị các điều khiển ghi âm</string>
     <string name="dialog_permissions_phone_notifications">Máy ghi âm cần quyền truy cập trạng thái điện thoại để ngăn ứng dụng này ghi âm khi bạn đang gọi điện và thông báo cho phép hiển thị các điều khiển ghi âm</string>
     <string name="dialog_permissions_mic_phone_notifications">Máy ghi âm cần quyền truy cập micrô để ghi âm thanh, quyền truy cập trạng thái điện thoại để ngăn ứng dụng này ghi âm khi bạn đang gọi và quyền thông báo để hiển thị các điều khiển ghi âm</string>
-    <string name="dialog_permissions_location">Máy ghi âm cần quyền vị trí để tự động gắn thẻ các bản ghi âm của bạn nhằm giúp bạn sắp xếp chúng</string>
     <string name="dialog_permissions_ask">Hỏi lại</string>
     <string name="dialog_permissions_dismiss">Bỏ qua</string>
     <string name="snack_permissions_no_permission">Quyền truy cập cần thiết đã bị từ chối, cho phép chúng từ Cài đặt ứng dụng để bắt đầu ghi âm</string>
-    <string name="snack_permissions_no_permission_location">Quyền vị trí đã bị từ chối, hãy bật quyền đó từ ứng dụng Cài đặt để gắn thẻ các bản ghi âm của bạn</string>
     <string name="main_sound_action">Ghi lại âm thanh</string>
     <string name="list_title">Bản ghi của tôi</string>
     <string name="list_error_empty">Tất cả các bản ghi âm của bạn sẽ được hiển thị ở đây</string>

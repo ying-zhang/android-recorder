@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Regjistradôr</string>
+    <string name="app_name">录音</string>
     <string name="share">Condivît</string>
     <string name="share_selected">Condivît selezionâts</string>
     <string name="stop">Ferme</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Regjistrazion audio</string>
     <string name="sound_channel_desc">Notifiche persistente dilunc la regjistrazion audio e notifiche dopo vêle completade</string>
     <string name="settings_title">Impostazions</string>
-    <string name="settings_location_message">Etichete lis tôs regjistrazions cu la posizion atuâl</string>
-    <string name="settings_quality_high">Regjistre in alte cualitât</string>
     <string name="dialog_permissions_title">Permès</string>
     <string name="dialog_permissions_mic">Regjistradôr al à bisugne di doprâ il microfon par regjistrâ l\'audio</string>
     <string name="dialog_permissions_phone">Regjistradôr al à bisugne di cognossi il stât dal telefon par impedî lis regjistrazion intant des clamadis</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Il regjistradôr al à bisugne dai permès di acès al microfon par podê regjistrâ e dai permès di notifiche par mostrâ i controi di regjistrazion</string>
     <string name="dialog_permissions_phone_notifications">Il regjistradôr al à bisugne di acedi al stât dal telefon par impedî a cheste aplicazion di regjistrâ intant des clamadis e dai permès di notifiche par mostrâ i controi di regjistrazion</string>
     <string name="dialog_permissions_mic_phone_notifications">Il regjistradôr al à bisugne dai permès di acès al microfon par regjistrâ l\'audio, l\'acès al stât dal telefon par impedî a cheste aplicazion di regjistrâ intant des clamadis e i permès di notifiche par mostrâ i controi di regjistrazion</string>
-    <string name="dialog_permissions_location">Il regjistradôr al à bisugne dai permès pe posizion par etichetâ in automatic lis tôs regjistrazions, cussì di judâti a organizâlis</string>
     <string name="dialog_permissions_ask">Torne domande</string>
     <string name="dialog_permissions_dismiss">Scarte</string>
     <string name="snack_permissions_no_permission">I permès domandâts a son stâts dineâts, abilitiju de aplicazion Impostazions par scomençâ a regjistrâ</string>
-    <string name="snack_permissions_no_permission_location">I permès pe posizion a son stâts dineâts, abilitiju de aplicazion Impostazions par etichetâ lis tôs regjistrazions</string>
     <string name="main_sound_action">Regjistre suns</string>
     <string name="list_title">Lis mês regjistrazions</string>
     <string name="list_error_empty">Dutis lis tôs regjistrazions a vignaran mostradis achì</string>

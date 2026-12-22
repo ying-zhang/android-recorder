@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_format">录音格式</string>
+  <string name="settings_storage">保存与命名</string>
+  <string name="settings_pause_on_call_title">来电时暂停录音</string>
+  <string name="settings_pause_on_call_summary">需要电话状态权限</string>
+  <string name="settings_use_earpiece_title">听筒播放</string>
+  <string name="settings_use_earpiece_summary">切换后，重新打开录音生效</string>
+  <string name="settings_restore_default">恢复默认</string>
+  <string-array name="recorder_theme_modes">
+    <item>浅色</item>
+    <item>深色</item>
+  </string-array>
+  <string-array name="recorder_channels">
+    <item>单声道</item>
+    <item>立体声</item>
+  </string-array>
+  <string-array name="recorder_bitrates">
+    <item>节省空间 · 64 kbps</item>
+    <item>标准音质 · 128 kbps</item>
+    <item>高音质 · 192 kbps</item>
+  </string-array>
+  <string-array name="recorder_folder_actions">
+    <item>使用 Recordings（默认）</item>
+    <item>选择文件夹…</item>
+  </string-array>
+  <string name="recording_copy_unavailable">录音已保存到自选目录，但未能保留安全副本（文件过大、空间不足或复制失败）。</string>
+  <string name="recording_saved_fallback">自选目录不可用，录音已改存到 Recordings。</string>
+  <string name="recordings_recovered">已将待恢复的录音保存到 Recordings。</string>
+  <string name="recordings_pending">仍有录音尚未保存，临时文件已保留。请释放空间后重新打开录音机重试。</string>
+  <string name="recording_moved_to_trash">已移至回收站</string>
+</resources>

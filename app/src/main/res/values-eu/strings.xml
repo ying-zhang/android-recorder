@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Grabatzailea</string>
+    <string name="app_name">录音</string>
     <string name="share">Partekatu</string>
     <string name="stop">Gelditu</string>
     <string name="play">Erreproduzitu</string>

@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Amaklas</string>
+    <string name="app_name">录音</string>
     <string name="share">Bḍu</string>
     <string name="stop">Seḥbes</string>
     <string name="play">Urar</string>

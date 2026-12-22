@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Ljudinspelare</string>
+    <string name="app_name">录音</string>
     <string name="share">Dela</string>
     <string name="share_selected">Dela markerade</string>
     <string name="stop">Stoppa</string>
@@ -36,7 +36,6 @@
     <string name="dialog_permissions_mic_notifications">Inspelaren behöver behörighet till mikrofonen för att spela in ljud samt aviseringsbehörighet för att visa inspelningskontroller</string>
     <string name="dialog_permissions_phone_notifications">Inspelaren behöver tillgång till samtalsstatus för att förhindra denna app från att spela in medan du är i samtal samt aviseringsbehörighet för att visa inspelningskontroller</string>
     <string name="dialog_permissions_mic_phone_notifications">Inspelaren behöver behörighet till mikrofonen för att spela in ljud, tillgång till samtalsstatus för att förhindra denna app från att spela in medan du är i samtal, samt aviseringsbehörighet för att visa inspelningskontroller</string>
-    <string name="dialog_permissions_location">Ljudinspelare behöver behörighet att avläsa enhetens position för att automatiskt tagga dina inspelningar för att hjälpa dig att organisera dem</string>
     <string name="dialog_permissions_ask">Fråga igen</string>
     <string name="dialog_permissions_dismiss">Avvisa</string>
     <string name="snack_permissions_no_permission">Nödvändiga behörigheter nekades, aktivera dem i Inställningar för att starta inspelningen</string>

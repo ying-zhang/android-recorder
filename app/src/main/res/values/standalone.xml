@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Default for the unchanged Soong application ID. Gradle variants override it. -->
+    <string name="shortcut_target_package" translatable="false">org.lineageos.recorder</string>
+</resources>

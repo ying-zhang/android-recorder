@@ -7,3 +7,18 @@
 /captures
 .externalNativeBuild
 /app/build
+
+# Release credentials and local build artifacts (also when cloned independently).
+.local/
+.kotlin/
+dist/
+*.p12
+*.jks
+*.keystore
+release.properties
+*-build.log
+
+# Local verification logs.
+/build-*.log
+/hs_err_pid*.log
+/replay_pid*.log

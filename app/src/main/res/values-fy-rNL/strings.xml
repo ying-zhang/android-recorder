@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Recorder</string>
+    <string name="app_name">录音</string>
     <string name="share">Diele</string>
     <string name="stop">Stopje</string>
     <string name="play">Ofspylje</string>

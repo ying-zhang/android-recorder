@@ -4,25 +4,37 @@
  */
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.lineageos.generatebp.GenerateBpPluginExtension
-import org.lineageos.generatebp.models.Module
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    id("org.lineageos.generatebp")
+}
+
+// Retain the original manifest for Soong, as in the calendar project.
+val standaloneManifest = layout.buildDirectory.file("generated/cn/AndroidManifest.xml")
+val prepareStandaloneManifest = tasks.register("prepareStandaloneManifest") {
+    val original = layout.projectDirectory.file("src/main/AndroidManifest.xml")
+    inputs.file(original)
+    outputs.file(standaloneManifest)
+    doLast {
+        val target = standaloneManifest.get().asFile
+        target.parentFile.mkdirs()
+        target.writeText(original.asFile.readText().replace(
+            "package=\"org.lineageos.recorder\"", ""
+        ))
+    }
 }
 
 android {
-    compileSdk = 36
+    sourceSets.getByName("main").manifest.srcFile(standaloneManifest)
+    compileSdk = 37
     namespace = "org.lineageos.recorder"
 
     defaultConfig {
-        applicationId = "org.lineageos.recorder"
+        applicationId = "cn.ying.Recorder"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.1"
+        versionCode = 2
+        versionName = "1.2-cn.2"
     }
 
     buildTypes {
@@ -39,14 +51,22 @@ android {
             )
         }
         getByName("debug") {
-            // Append .dev to package name so we won't conflict with AOSP build.
-            applicationIdSuffix = ".dev"
+            applicationIdSuffix = ".debug"
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        // Community translations are incomplete; untranslated strings fall back to English.
+        disable += "MissingTranslation"
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     kotlin {
@@ -74,19 +94,14 @@ dependencies {
     // Recyclerview
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
 }
 
-configure<GenerateBpPluginExtension> {
-    targetSdk.set(android.defaultConfig.targetSdk!!)
-    minSdk.set(android.defaultConfig.minSdk!!)
-    availableInAOSP.set { module: Module ->
-        when {
-            module.group.startsWith("androidx") -> true
-            module.group.startsWith("org.jetbrains") -> true
-            module.group == "com.google.android.material" -> true
-            module.group == "com.google.errorprone" -> true
-            module.group == "com.google.guava" -> true
-            else -> false
-        }
-    }
+tasks.named("preBuild") {
+    dependsOn(prepareStandaloneManifest)
 }
+
+val sharedSigning = rootProject.file("../../tools/release-signing.gradle")
+apply(from = if (sharedSigning.isFile) sharedSigning else rootProject.file("tools/release-signing.gradle"))

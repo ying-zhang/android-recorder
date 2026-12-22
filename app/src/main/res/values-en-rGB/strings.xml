@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Recorder</string>
+    <string name="app_name">录音</string>
     <string name="share">Share</string>
     <string name="share_selected">Share selected</string>
     <string name="stop">Stop</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Sound recording</string>
     <string name="sound_channel_desc">Persistent notification when recording sound and notification after it is complete</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_location_message">Tag your recordings with your current position</string>
-    <string name="settings_quality_high">Record in high quality</string>
     <string name="dialog_permissions_title">Permissions</string>
     <string name="dialog_permissions_mic">Recorder needs microphone permission to record audio</string>
     <string name="dialog_permissions_phone">Recorder needs phone status access to prevent this app from recording while you\'re calling</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Recorder needs microphone permission to record audio and notifications permission to show recording controls</string>
     <string name="dialog_permissions_phone_notifications">Recorder needs phone status access to prevent this app from recording while you\'re calling and notifications permission to show recording controls</string>
     <string name="dialog_permissions_mic_phone_notifications">Recorder needs microphone permission to record audio, phone status access to prevent this app from recording while you\'re calling, and notifications permission to show recording controls</string>
-    <string name="dialog_permissions_location">Recorder needs location permission to automatically tag your recordings to help you organise them</string>
     <string name="dialog_permissions_ask">Ask again</string>
     <string name="dialog_permissions_dismiss">Dismiss</string>
     <string name="snack_permissions_no_permission">Required permissions were denied, enable them from Settings app to start recording</string>
-    <string name="snack_permissions_no_permission_location">Location permission was denied, enable it from Settings app to tag your recordings</string>
     <string name="main_sound_action">Record sound</string>
     <string name="list_title">My recordings</string>
     <string name="list_error_empty">All your recordings will be shown here</string>

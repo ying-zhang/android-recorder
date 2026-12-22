@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Registratore</string>
+    <string name="app_name">录音</string>
     <string name="share">Condividi</string>
     <string name="share_selected">Condividi selezionati</string>
     <string name="stop">Stop</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Registrazione audio</string>
     <string name="sound_channel_desc">Notifica persistente durante la registrazione audio e notifica dopo averla completata</string>
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_location_message">Etichetta le tue registrazioni con la tua posizione attuale</string>
-    <string name="settings_quality_high">Registra in alta qualità</string>
     <string name="dialog_permissions_title">Permessi</string>
     <string name="dialog_permissions_mic">Registratore deve accedere al microfono per registrare l\'audio</string>
     <string name="dialog_permissions_phone">Registratore deve accedere allo stato del telefono per prevenire le registrazioni audio durante le telefonate</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Il registratore richiede l\'accesso al microfono per registrare l\'audio e l\'autorizzazione di notifica per mostrare i controlli di registrazione</string>
     <string name="dialog_permissions_phone_notifications">Il registratore richiede l\'accesso allo stato del telefono per impedire a questa app di registrare durante le chiamate e l\'autorizzazione di notifica per mostrare i controlli di registrazione</string>
     <string name="dialog_permissions_mic_phone_notifications">Il registratore richiede l\'accesso al microfono per registrare l\'audio, l\'accesso allo stato del telefono per impedire a questa app di registrare durante le chiamate e l\'autorizzazione di notifica per mostrare i controlli di registrazione</string>
-    <string name="dialog_permissions_location">Il registratore ha bisogno dei permessi di localizzazione per etichettare automaticamente le tue registrazioni, per aiutarti ad organizzarle</string>
     <string name="dialog_permissions_ask">Chiedi di nuovo</string>
     <string name="dialog_permissions_dismiss">Annulla</string>
     <string name="snack_permissions_no_permission">I permessi richiesti sono stati negati, abilitali dall\'app Impostazioni per iniziare a registrare</string>
-    <string name="snack_permissions_no_permission_location">I permessi di localizzazione sono stati rifiutati, abilitali dall\'app Impostazioni per etichettare le tue registrazioni</string>
     <string name="main_sound_action">Registra suoni</string>
     <string name="list_title">Le mie registrazioni</string>
     <string name="list_error_empty">Tutte le tue registrazioni saranno mostrate qui</string>

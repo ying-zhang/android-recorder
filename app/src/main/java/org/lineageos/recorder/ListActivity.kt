@@ -6,6 +6,7 @@
 package org.lineageos.recorder
 
 import android.content.DialogInterface
+import android.content.Intent
 import android.os.Bundle
 import android.view.ActionMode
 import android.view.Menu
@@ -16,7 +17,9 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
@@ -36,13 +39,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.lineageos.recorder.ext.scheduleShowSoftInput
 import org.lineageos.recorder.list.RecordingItemCallbacks
 import org.lineageos.recorder.list.RecordingItemDetailsLookup
 import org.lineageos.recorder.list.RecordingsAdapter
 import org.lineageos.recorder.models.Recording
 import org.lineageos.recorder.utils.RecordIntentHelper
+import org.lineageos.recorder.utils.ExportHelper
 import org.lineageos.recorder.viewmodels.RecordingsViewModel
 
 class ListActivity : AppCompatActivity() {
@@ -50,7 +56,6 @@ class ListActivity : AppCompatActivity() {
     private val model: RecordingsViewModel by viewModels()
 
     // Views
-    private val contentView by lazy { findViewById<View>(android.R.id.content) }
     private val listEmptyTextView by lazy { findViewById<TextView>(R.id.listEmptyTextView) }
     private val listLoadingProgressBar by lazy { findViewById<ProgressBar>(R.id.listLoadingProgressBar) }
     private val listRecyclerView by lazy { findViewById<RecyclerView>(R.id.listRecyclerView) }
@@ -67,6 +72,10 @@ class ListActivity : AppCompatActivity() {
 
         override fun onShare(recording: Recording) {
             this@ListActivity.onShare(recording)
+        }
+
+        override fun onExport(recording: Recording) {
+            this@ListActivity.onExport(recording)
         }
 
         override fun onDelete(recording: Recording) {
@@ -104,6 +113,60 @@ class ListActivity : AppCompatActivity() {
         }
 
     private var actionMode: ActionMode? = null
+    private var allRecordings: List<Recording> = emptyList()
+    private var hasLoadedRecordings = false
+    private val defaultEmptyText by lazy { listEmptyTextView.text }
+    private val preferences by lazy { org.lineageos.recorder.utils.PreferencesManager(this) }
+    private var pendingRenameUri: android.net.Uri? = null
+    private var pendingExportRecording: Recording? = null
+    private val createDocumentLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument(ExportHelper.mimeTypeFor(""))) { destination ->
+            val recording = pendingExportRecording
+            pendingExportRecording = null
+            if (recording == null || destination == null) return@registerForActivityResult
+
+            lifecycleScope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    ExportHelper.copyToDocument(this@ListActivity, recording.uri, destination)
+                }
+                Toast.makeText(
+                    this@ListActivity,
+                    if (saved) R.string.export_done else R.string.export_failed,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+
+    private fun showFilteredRecordings() {
+        val visible = allRecordings
+        recordingsAdapter.submitList(visible)
+        listEmptyTextView.text = defaultEmptyText
+        if (hasLoadedRecordings) {
+            changeEmptyView(visible.isEmpty())
+            if (visible.isEmpty()) {
+                endSelectionMode()
+            }
+        }
+        updateMenuState()
+        val pending = pendingRenameUri
+        visible.firstOrNull { it.uri == pending }?.let {
+            pendingRenameUri = null
+            onRename(it)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (preferences.renameAfterRecording) {
+            preferences.lastItemUri?.let {
+                if (preferences.pendingRenameUri == it.toString()) {
+                    pendingRenameUri = it
+                    preferences.pendingRenameUri = null
+                }
+            }
+        }
+        showFilteredRecordings()
+    }
 
     private val actionModeCallback = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
@@ -124,10 +187,19 @@ class ListActivity : AppCompatActivity() {
                     R.id.deleteForever -> {
                         MaterialAlertDialogBuilder(this@ListActivity)
                             .setTitle(R.string.delete_selected_title)
-                            .setMessage(getString(R.string.delete_selected_message))
+                            .setMessage(getString(R.string.move_selected_to_recently_deleted))
                             .setPositiveButton(R.string.delete) { _: DialogInterface?, _: Int ->
                                 lifecycleScope.launch {
-                                    model.deleteRecordings(*selection)
+                                    val ok = model.deleteRecordings(*selection)
+                                    if (ok) {
+                                        selectionTracker?.clearSelection()
+                                    } else {
+                                        Toast.makeText(
+                                            this@ListActivity,
+                                            R.string.delete_failed,
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
                                 }
                             }
                             .setNegativeButton(R.string.cancel, null)
@@ -163,6 +235,10 @@ class ListActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        @Suppress("DEPRECATION")
+        pendingExportRecording = savedInstanceState?.getParcelable(KEY_PENDING_EXPORT)
+        @Suppress("DEPRECATION")
+        pendingRenameUri = savedInstanceState?.getParcelable("pending_rename")
 
         setContentView(R.layout.activity_list)
 
@@ -170,26 +246,27 @@ class ListActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         setSupportActionBar(toolbar)
+        title = getString(R.string.app_name)
+        findViewById<View>(R.id.startRecordingButton).setOnClickListener {
+            startActivity(Intent(this, RecorderActivity::class.java)
+                .putExtra(RecorderActivity.EXTRA_START_RECORDING, true))
+        }
         supportActionBar?.let {
-            it.setDisplayShowHomeEnabled(true)
-            it.setDisplayHomeAsUpEnabled(true)
+            it.setDisplayShowHomeEnabled(false)
+            it.setDisplayHomeAsUpEnabled(false)
         }
 
         listRecyclerView.layoutManager = LinearLayoutManager(this)
         listRecyclerView.adapter = recordingsAdapter
 
-        ViewCompat.setOnApplyWindowInsetsListener(contentView) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-
-            listRecyclerView.updatePadding(
-                bottom = insets.bottom,
-                left = insets.left,
-                right = insets.right,
-            )
-
-            windowInsets
+        val root = findViewById<View>(R.id.listRoot)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
+            listRecyclerView.updatePadding(bottom = (104 * resources.displayMetrics.density).toInt())
+            WindowInsetsCompat.CONSUMED
         }
-
+        ViewCompat.requestApplyInsets(root)
         selectionTracker = SelectionTracker.Builder(
             "recordings",
             listRecyclerView,
@@ -208,35 +285,47 @@ class ListActivity : AppCompatActivity() {
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.recordings.collectLatest {
-                    recordingsAdapter.submitList(it)
+                    allRecordings = it
+                    hasLoadedRecordings = true
+                    showFilteredRecordings()
 
                     listLoadingProgressBar.isVisible = false
-
-                    val isEmpty = it.isEmpty()
-                    changeEmptyView(isEmpty)
-                    if (isEmpty) {
-                        endSelectionMode()
-                    }
                 }
             }
         }
     }
 
     fun onPlay(recording: Recording) {
-        startActivity(RecordIntentHelper.getOpenIntent(recording.uri, TYPE_AUDIO))
+        PlaybackSession.pause()
+        startActivity(Intent(this, PlaybackActivity::class.java)
+            .putExtra(PlaybackActivity.EXTRA_URI, recording.uri.toString())
+            .putExtra(PlaybackActivity.EXTRA_TITLE, recording.title)
+            .putExtra(PlaybackActivity.EXTRA_AUTOPLAY, false))
     }
 
     fun onShare(recording: Recording) {
         startActivity(RecordIntentHelper.getShareIntent(recording.uri, TYPE_AUDIO))
     }
 
+    fun onExport(recording: Recording) {
+        pendingExportRecording = recording
+        val fileName = recording.title
+            .substringAfterLast('/')
+            .ifBlank { getString(R.string.sound_record_default_name) }
+            .let { if (it.endsWith(".m4a", ignoreCase = true)) it else "$it.m4a" }
+        createDocumentLauncher.launch(fileName)
+    }
+
     fun onDelete(recording: Recording) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_title)
-            .setMessage(R.string.delete_recording_message)
+            .setMessage(R.string.move_to_recently_deleted)
             .setPositiveButton(R.string.delete) { _: DialogInterface?, _: Int ->
                 lifecycleScope.launch {
-                    model.deleteRecordings(recording)
+                    val ok = model.deleteRecordings(recording)
+                    if (!ok) {
+                        Toast.makeText(this@ListActivity, R.string.delete_failed, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -250,7 +339,10 @@ class ListActivity : AppCompatActivity() {
         val onConfirm = {
             editText.text?.takeIf { it.isNotEmpty() }?.let { editable ->
                 lifecycleScope.launch {
-                    model.renameRecording(recording, editable.toString())
+                    val ok = model.renameRecording(recording, editable.toString())
+                    if (!ok) {
+                        Toast.makeText(this@ListActivity, R.string.rename_failed, Toast.LENGTH_SHORT).show()
+                    }
                 }
 
                 true
@@ -300,6 +392,16 @@ class ListActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(KEY_PENDING_EXPORT, pendingExportRecording)
+        outState.putParcelable("pending_rename", pendingRenameUri)
+    }
+
+    private fun updateMenuState() {
+        toolbar.menu.findItem(R.id.action_delete_all)?.isEnabled = recordingsAdapter.itemCount > 0
+    }
+
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val deleteAllItem = menu.findItem(R.id.action_delete_all)
         val hasItems = recordingsAdapter.itemCount > 0
@@ -308,6 +410,14 @@ class ListActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
+        R.id.action_recently_deleted -> {
+            startActivity(Intent(this, RecentlyDeletedActivity::class.java))
+            true
+        }
+        R.id.action_settings -> {
+            startActivity(Intent(this, SettingsActivity::class.java))
+            true
+        }
         R.id.action_delete_all -> {
             promptDeleteAllRecordings()
             true
@@ -356,10 +466,13 @@ class ListActivity : AppCompatActivity() {
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_all_title)
-            .setMessage(getString(R.string.delete_all_message))
+            .setMessage(getString(R.string.move_selected_to_recently_deleted))
             .setPositiveButton(R.string.delete) { _: DialogInterface?, _: Int ->
                 lifecycleScope.launch {
-                    model.deleteRecordings(*recordingsAdapter.currentList.toTypedArray())
+                    val ok = model.deleteRecordings(*allRecordings.toTypedArray())
+                    if (!ok) {
+                        Toast.makeText(this@ListActivity, R.string.delete_failed, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -368,5 +481,6 @@ class ListActivity : AppCompatActivity() {
 
     companion object {
         private const val TYPE_AUDIO = "audio/*"
+        private const val KEY_PENDING_EXPORT = "pending_export"
     }
 }

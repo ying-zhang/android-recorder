@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="app_name">Lydopptakar</string>
+    <string name="app_name">录音</string>
     <string name="share">Del</string>
     <string name="share_selected">Del valde</string>
     <string name="stop">Stopp</string>
@@ -31,8 +31,6 @@
     <string name="sound_channel_title">Lydopptak</string>
     <string name="sound_channel_desc">Fast varsel medan du tek opp lyd, og varsel etter at det er ferdig</string>
     <string name="settings_title">Innstillingar</string>
-    <string name="settings_location_message">Merk opptaka dine med noverande posisjon</string>
-    <string name="settings_quality_high">Ta opp i høg kvalitet</string>
     <string name="dialog_permissions_title">Løyve</string>
     <string name="dialog_permissions_mic">Lydopptakaren treng løyve til å bruka mikrofonen for å ta opp lyd.</string>
     <string name="dialog_permissions_phone">Lydopptakaren treng tilgang til telefonstatusen for å hindra at denne appen tek opp mens du er i ein samtale.</string>
@@ -41,11 +39,9 @@
     <string name="dialog_permissions_mic_notifications">Lydopptakaren treng løyve til å bruka mikrofonen for å ta opp lyd, og varselløyve for å visa opptakskontrollar.</string>
     <string name="dialog_permissions_phone_notifications">Lydopptakaren treng tilgang til telefonstatusen for å hindra at appen tek opp mens du er i ein samtale, og varselløyve for å visa opptakskontrollar.</string>
     <string name="dialog_permissions_mic_phone_notifications">Lydopptakaren treng løyve til å bruka mikrofonen for å ta opp lyd, tilgang til telefonstatusen for å hindra at appen tek opp mens du er i ein samtale, og varselløyve for å visa opptakskontrollar.</string>
-    <string name="dialog_permissions_location">Lydopptakaren treng posisjonsløyve for å merka opptaka dine automatisk og gjera det lettare å halda orden på dei.</string>
     <string name="dialog_permissions_ask">Spør på nytt</string>
     <string name="dialog_permissions_dismiss">Avvis</string>
     <string name="snack_permissions_no_permission">Naudsynte løyve vart avviste. Slå dei på i appen Innstillingar for å byrja å ta opp.</string>
-    <string name="snack_permissions_no_permission_location">Posisjonsløyvet vart avvist. Slå det på i appen Innstillingar for å merka opptaka dine.</string>
     <string name="main_sound_action">Ta opp lyd</string>
     <string name="list_title">Opptaka mine</string>
     <string name="list_error_empty">Alle opptaka dine vert viste her.</string>
