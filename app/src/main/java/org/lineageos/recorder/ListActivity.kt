@@ -27,7 +27,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -52,6 +51,7 @@ import org.lineageos.recorder.utils.ExportHelper
 import org.lineageos.recorder.viewmodels.RecordingsViewModel
 
 class ListActivity : AppCompatActivity() {
+    private lateinit var library: LibraryPanel
     // View models
     private val model: RecordingsViewModel by viewModels()
 
@@ -157,6 +157,7 @@ class ListActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        library.refresh()
         if (preferences.renameAfterRecording) {
             preferences.lastItemUri?.let {
                 if (preferences.pendingRenameUri == it.toString()) {
@@ -174,6 +175,7 @@ class ListActivity : AppCompatActivity() {
                 R.menu.menu_list_action_mode,
                 menu
             )
+            menu?.findItem(R.id.playSelected)?.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
             return true
         }
 
@@ -184,6 +186,17 @@ class ListActivity : AppCompatActivity() {
                 it.isEmpty()
             }?.let { selection ->
                 when (item?.itemId) {
+                    R.id.playSelected, R.id.listSelected -> {
+                        val keys = selection.map { it.uri.toString() }.toSet()
+                        val tracks = recordingTracks().filter { it.uri in keys }
+                        if (tracks.isNotEmpty()) {
+                            if (item.itemId == R.id.playSelected) library.dialogs.chooseMode {
+                                library.start(tracks, tracks.first(), it)
+                            } else library.dialogs.add(tracks)
+                        }
+                        selectionTracker?.clearSelection()
+                        true
+                    }
                     R.id.deleteForever -> {
                         MaterialAlertDialogBuilder(this@ListActivity)
                             .setTitle(R.string.delete_selected_title)
@@ -245,6 +258,11 @@ class ListActivity : AppCompatActivity() {
         // Setup edge-to-edge
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
+        library = LibraryPanel(this, savedInstanceState) {
+            selectionTracker?.clearSelection()
+            invalidateOptionsMenu()
+            showFilteredRecordings()
+        }
         setSupportActionBar(toolbar)
         title = getString(R.string.app_name)
         findViewById<View>(R.id.startRecordingButton).setOnClickListener {
@@ -263,7 +281,7 @@ class ListActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
-            listRecyclerView.updatePadding(bottom = (104 * resources.displayMetrics.density).toInt())
+            library.sessionChanged()
             WindowInsetsCompat.CONSUMED
         }
         ViewCompat.requestApplyInsets(root)
@@ -295,8 +313,21 @@ class ListActivity : AppCompatActivity() {
         }
     }
 
+    fun recordingTracks() = allRecordings.map { Track(it.uri.toString(), it.title, true, it.duration) }
+
+    override fun onStart() {
+        super.onStart()
+        PlaybackSession.addListener(library.sessionChanged)
+        library.sessionChanged()
+    }
+
+    override fun onStop() {
+        PlaybackSession.removeListener(library.sessionChanged)
+        super.onStop()
+    }
+
     fun onPlay(recording: Recording) {
-        PlaybackSession.pause()
+        PlaybackSession.stop()
         startActivity(Intent(this, PlaybackActivity::class.java)
             .putExtra(PlaybackActivity.EXTRA_URI, recording.uri.toString())
             .putExtra(PlaybackActivity.EXTRA_TITLE, recording.title)
@@ -394,6 +425,7 @@ class ListActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        library.save(outState)
         outState.putParcelable(KEY_PENDING_EXPORT, pendingExportRecording)
         outState.putParcelable("pending_rename", pendingRenameUri)
     }
@@ -405,6 +437,8 @@ class ListActivity : AppCompatActivity() {
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val deleteAllItem = menu.findItem(R.id.action_delete_all)
         val hasItems = recordingsAdapter.itemCount > 0
+        deleteAllItem.isVisible = library.recordings
+        menu.findItem(R.id.action_recently_deleted).isVisible = library.recordings
         deleteAllItem.setEnabled(hasItems)
         return true
     }
@@ -455,8 +489,8 @@ class ListActivity : AppCompatActivity() {
     }
 
     private fun changeEmptyView(isEmpty: Boolean) {
-        listEmptyTextView.isVisible = isEmpty
-        listRecyclerView.isVisible = !isEmpty
+        listEmptyTextView.isVisible = library.recordings && isEmpty
+        listRecyclerView.isVisible = library.recordings && !isEmpty
     }
 
     private fun promptDeleteAllRecordings() {

@@ -86,6 +86,7 @@ class RecordingsViewModel(application: Application) : AndroidViewModel(applicati
     /** Renames the recording. Returns false when the MediaStore update affected no row. */
     suspend fun renameRecording(recording: Recording, newName: String): Boolean =
         withContext(Dispatchers.IO) {
+            org.lineageos.recorder.repository.RecordingOrder.sorted(applicationContext, listOf(recording))
             val trimmed = newName.trim()
             val withoutExtension = if (trimmed.endsWith(".m4a", ignoreCase = true)) {
                 trimmed.dropLast(4)
@@ -103,7 +104,10 @@ class RecordingsViewModel(application: Application) : AndroidViewModel(applicati
                 if (DocumentRecordings.contains(applicationContext, recording.uri)) {
                     return@runCatching DocumentRecordings.rename(applicationContext, recording.uri, name)
                 }
-                contentResolver.update(recording.uri, contentValues, null, null) > 0
+                val updated = contentResolver.update(recording.uri, contentValues, null, null) > 0
+                if (updated) org.lineageos.recorder.AudioLibrary(applicationContext)
+                    .recordingRenamed(recording.uri, recording.uri, name)
+                updated
             }.onFailure {
                 Log.e(LOG_TAG, "Failed to rename recording: ${recording.uri}", it)
             }.getOrDefault(false)

@@ -65,11 +65,22 @@ class RecordingsAdapter(
     ) {
         super.onCurrentListChanged(previousList, currentList)
 
+        val previousIndices = recordingToIndex
         val dataTypeToIndex = mutableMapOf<Recording, Int>()
         for (i in currentList.indices) {
             dataTypeToIndex[currentList[i]] = i
         }
         this.recordingToIndex = dataTypeToIndex.toMap()
+
+        // DiffUtil only compares the recording itself. Its month header also depends on
+        // the preceding item, which can change on insertion, removal or restore.
+        currentList.forEachIndexed { index, item ->
+            val oldIndex = previousIndices?.get(item) ?: return@forEachIndexed
+            if (previousList.getOrNull(oldIndex - 1)?.dateAdded !=
+                currentList.getOrNull(index - 1)?.dateAdded) {
+                notifyItemChanged(index)
+            }
+        }
     }
 
     override fun onViewAttachedToWindow(holder: ViewHolder) {
@@ -134,11 +145,11 @@ class RecordingsAdapter(
             this.isSelected = isSelected
 
             titleTextView.text = recording.title
-            dateTextView.text = String.format(
-                Locale.getDefault(), SUMMARY_FORMAT,
-                dateFormatter.format(recording.dateAdded),
-                timeFormatter.format(recording.dateAdded)
-            ) + "  ·  " + android.text.format.DateUtils.formatElapsedTime(recording.duration / 1000L)
+            dateTextView.text = itemView.context.getString(
+                R.string.recording_summary,
+                recordedAtFormatter.format(recording.dateAdded),
+                android.text.format.DateUtils.formatElapsedTime(recording.duration / 1000L),
+            )
 
             updateSelection()
         }
@@ -221,10 +232,7 @@ class RecordingsAdapter(
             ) = oldItem == newItem
         }
 
-        private const val SUMMARY_FORMAT = "%s - %s"
-
-        private val dateFormatter = java.text.SimpleDateFormat.getDateInstance()
-        private val timeFormatter = java.text.SimpleDateFormat.getTimeInstance()
+        private val recordedAtFormatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
         private val monthFormatter = android.icu.text.SimpleDateFormat("yMMMM", Locale.getDefault())
     }
 }

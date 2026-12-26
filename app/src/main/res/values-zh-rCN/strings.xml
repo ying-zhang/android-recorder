@@ -4,6 +4,11 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <string name="playback_mono">单声道</string>
+    <string name="playback_stereo">双声道</string>
+    <string name="playback_channels">%1$d 声道</string>
+    <string name="recording_summary">%1$s · 时长 %2$s</string>
+    <string name="playback_start_failed">暂时无法播放，请结束录音或其他音频占用后重试。</string>
     <string name="app_name">录音</string>
     <string name="share">分享</string>
     <string name="share_selected">分享选中内容</string>

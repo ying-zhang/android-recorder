@@ -17,7 +17,7 @@ import android.content.IntentFilter
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import androidx.core.app.NotificationCompat
+import android.media.session.PlaybackState
 import androidx.core.content.ContextCompat
 import androidx.core.app.ServiceCompat
 
@@ -27,6 +27,8 @@ import androidx.core.app.ServiceCompat
  * The service stops when the session is closed.
  */
 class PlaybackService : Service() {
+    private var sessionPlayer: android.media.MediaPlayer? = null
+    private var stopping = false
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) { PlaybackSession.pause() }
     }
@@ -35,6 +37,7 @@ class PlaybackService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        sessionPlayer = PlaybackSession.player
         androidx.core.content.ContextCompat.registerReceiver(
             this, noisyReceiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
             androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
@@ -53,6 +56,8 @@ class PlaybackService : Service() {
             setCallback(object : android.media.session.MediaSession.Callback() {
                 override fun onPlay() { PlaybackSession.play() }
                 override fun onPause() { PlaybackSession.pause() }
+                override fun onSkipToPrevious() { PlaybackSession.skip(true) }
+                override fun onSkipToNext() { PlaybackSession.skip() }
                 override fun onStop() { PlaybackSession.stop() }
                 override fun onSeekTo(pos: Long) { PlaybackSession.seekTo(pos, false) }
             })
@@ -62,6 +67,8 @@ class PlaybackService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        stopping = false
+        sessionPlayer = PlaybackSession.player
         // Must call startForeground promptly after a foreground start request
         ServiceCompat.startForeground(
             this,
@@ -70,6 +77,8 @@ class PlaybackService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
         when (intent?.action) {
+            ACTION_NEXT -> PlaybackSession.skip()
+            ACTION_PREVIOUS -> PlaybackSession.skip(true)
             ACTION_TOGGLE -> PlaybackSession.toggle()
             ACTION_STOP -> PlaybackSession.stop()
         }
@@ -85,16 +94,20 @@ class PlaybackService : Service() {
         unregisterReceiver(noisyReceiver)
         PlaybackSession.removeListener(sessionListener)
         mediaSession.release()
-        PlaybackSession.stop()
+        // An older service can finish stopping after another recording has already opened.
+        if (sessionPlayer != null && PlaybackSession.player === sessionPlayer) PlaybackSession.stop()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 
     private fun onSessionChanged() {
         if (!PlaybackSession.isOpen) {
+            stopping = true
             stopSelf()
             return
         }
+        if (stopping) return
+        sessionPlayer = PlaybackSession.player
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification())
     }
@@ -112,7 +125,9 @@ class PlaybackService : Service() {
             openIntent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val actions = android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE or
+        val multiple = (PlaybackSession.queue?.tracks?.size ?: 0) > 1
+        val skip = if (multiple) PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SKIP_TO_NEXT else 0L
+        val actions = skip or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE or
             android.media.session.PlaybackState.ACTION_STOP or android.media.session.PlaybackState.ACTION_SEEK_TO
         mediaSession.setPlaybackState(android.media.session.PlaybackState.Builder()
             .setActions(actions).setState(if (isPlaying) android.media.session.PlaybackState.STATE_PLAYING else android.media.session.PlaybackState.STATE_PAUSED,
@@ -121,18 +136,24 @@ class PlaybackService : Service() {
             .putString(android.media.MediaMetadata.METADATA_KEY_TITLE, name)
             .putLong(android.media.MediaMetadata.METADATA_KEY_DURATION, PlaybackSession.durationMs).build())
         return Notification.Builder(this, CHANNEL_ID)
-            .setStyle(Notification.MediaStyle().setMediaSession(mediaSession.sessionToken).setShowActionsInCompactView(0, 1))
+            .setStyle(Notification.MediaStyle().setMediaSession(mediaSession.sessionToken).setShowActionsInCompactView(*if (multiple) intArrayOf(0, 1, 2) else intArrayOf(0, 1)))
             .setSmallIcon(R.drawable.ic_play_circle)
             .setContentTitle(name.ifEmpty { getString(R.string.sound_record_default_name) })
             .setContentIntent(contentIntent)
             .setOngoing(isPlaying)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_TRANSPORT)
+            .apply {
+                if (multiple) addAction(android.R.drawable.ic_media_previous, getString(R.string.audio_previous), actionIntent(ACTION_PREVIOUS, 3))
+            }
             .addAction(
                 if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow,
                 getString(if (isPlaying) R.string.pause else R.string.play),
                 actionIntent(ACTION_TOGGLE, 1),
             )
+            .apply {
+                if (multiple) addAction(android.R.drawable.ic_media_next, getString(R.string.audio_next), actionIntent(ACTION_NEXT, 4))
+            }
             .addAction(R.drawable.ic_stop, getString(R.string.stop), actionIntent(ACTION_STOP, 2))
             .build()
     }
@@ -149,6 +170,8 @@ class PlaybackService : Service() {
         private const val CHANNEL_ID = "playback"
         private const val NOTIFICATION_ID = 0x504C
 
+        private const val ACTION_NEXT = "org.lineageos.recorder.playback.NEXT"
+        private const val ACTION_PREVIOUS = "org.lineageos.recorder.playback.PREVIOUS"
         const val ACTION_TOGGLE = "org.lineageos.recorder.playback.TOGGLE"
         const val ACTION_STOP = "org.lineageos.recorder.playback.STOP"
 

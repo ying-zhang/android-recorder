@@ -5,6 +5,9 @@
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <item android:id="@+id/playSelected" android:title="@string/play" android:icon="@drawable/ic_play_arrow"
+        />
+    <item android:id="@+id/listSelected" android:title="@string/audio_add_list" />
     <item
         style="@style/AppTheme.MenuItem"
         android:id="@+id/deleteForever"

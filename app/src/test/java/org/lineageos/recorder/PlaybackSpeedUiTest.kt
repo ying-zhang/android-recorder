@@ -48,10 +48,10 @@ class PlaybackSpeedUiTest {
             invokePreparedListener()
         }
         var group = controller.get().findViewById<MaterialButtonToggleGroup>(R.id.speedOptions)
-        assertEquals(listOf("0.75×", "1.0×", "1.5×", "2.0×"),
+        assertEquals(listOf("0.5×", "0.75×", "1.0×", "1.5×", "2.0×"),
             (0 until group.childCount).map { (group.getChildAt(it) as MaterialButton).text.toString() })
-        assertSelection(group, 1)
-        for ((index, speed) in listOf(0.75f, 1f, 1.5f, 2f).withIndex()) {
+        assertSelection(group, 2)
+        for ((index, speed) in listOf(0.5f, 0.75f, 1f, 1.5f, 2f).withIndex()) {
             val button = group.getChildAt(index) as MaterialButton
             button.performClick()
             assertEquals(speed, PlaybackSession.speed)
@@ -63,7 +63,7 @@ class PlaybackSpeedUiTest {
         // Configuration changes keep the session's selection instead of restoring stale button IDs.
         controller.recreate()
         group = controller.get().findViewById(R.id.speedOptions)
-        assertSelection(group, 3)
+        assertSelection(group, 4)
         assertEquals(2f, PlaybackSession.speed)
         assertFalse(PlaybackSession.isPlaying())
         controller.pause().stop().destroy()

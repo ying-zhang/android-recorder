@@ -30,6 +30,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lineageos.recorder.utils.PreferencesManager
 import org.lineageos.recorder.repository.DocumentRecordings
+import org.lineageos.recorder.repository.RecordingOrder
+import org.lineageos.recorder.models.Recording
 import java.text.DateFormat
 import java.util.Date
 
@@ -137,20 +139,23 @@ class RecentlyDeletedActivity : AppCompatActivity() {
             while (cursor.moveToNext()) {
                 val uri = ContentUris.withAppendedId(collection, cursor.getLong(id))
                 val title = cursor.getString(name) ?: getString(R.string.sound_record_default_name)
-                var details = "${dateFormat.format(Date(cursor.getLong(date) * 1000L))}  ·  ${DateUtils.formatElapsedTime(cursor.getLong(duration).coerceAtLeast(0L) / 1000L)}"
+                val recordedAt = RecordingOrder.sorted(this, listOf(Recording.fromMediaStore(
+                    uri, title, cursor.getLong(date), cursor.getLong(duration)))).single().dateAdded
+                var details = "${dateFormat.format(recordedAt)}  ·  ${DateUtils.formatElapsedTime(cursor.getLong(duration).coerceAtLeast(0L) / 1000L)}"
                 if (expires >= 0 && !cursor.isNull(expires)) {
                     val remainingMs = cursor.getLong(expires) * 1000L - nowMs
                     val days = ((remainingMs + 86_400_000L - 1L) / 86_400_000L).coerceAtLeast(0L).toInt()
                     details += "  ·  " + getString(R.string.recycle_bin_remaining_days, days)
                 }
-                result += DeletedRecording(uri, title, details)
+                result += DeletedRecording(uri, title, details, recordedAt)
             }
         }
-        result += DocumentRecordings.list(this, trashed = true).map {
+        result += RecordingOrder.sorted(this, DocumentRecordings.list(this, trashed = true)).map {
             DeletedRecording(it.uri, it.title,
-                "${dateFormat.format(it.dateAdded)}  ·  ${DateUtils.formatElapsedTime(it.duration / 1000L)}")
+                "${dateFormat.format(it.dateAdded)}  ·  ${DateUtils.formatElapsedTime(it.duration / 1000L)}", it.dateAdded)
         }
-        return result
+        return result.sortedWith(compareByDescending<DeletedRecording> { it.recordedAt }
+            .thenByDescending { it.title }.thenBy { it.uri.toString() })
     }
 
     private fun restoreRecording(item: DeletedRecording) {
@@ -209,7 +214,7 @@ class RecentlyDeletedActivity : AppCompatActivity() {
         }
     }
 
-    private data class DeletedRecording(val uri: Uri, val title: String, val details: String)
+    private data class DeletedRecording(val uri: Uri, val title: String, val details: String, val recordedAt: Date)
 
     private class DeletedRecordingsAdapter(
         private val restore: (DeletedRecording) -> Unit,

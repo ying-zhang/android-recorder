@@ -140,6 +140,7 @@ object DocumentRecordings {
 
     private fun migrateUri(context: Context, old: Uri, renamed: Uri) {
         if (old == renamed) return
+        RecordingOrder.renamed(context, old, renamed)
         RecentRecordingCopies.renamedOriginal(context, old, renamed)
         val preferences = PreferencesManager(context)
         val oldMarkers = preferences.getMarkers(old.toString())
@@ -188,6 +189,7 @@ object DocumentRecordings {
                 row.put("uri", next.toString()).put("name", name)
                 write(context, entries)
                 migrateUri(context, old, next)
+                org.lineageos.recorder.AudioLibrary(context).recordingRenamed(old, next, name)
             }
             atomic.delete()
         } finally { recovering = false }

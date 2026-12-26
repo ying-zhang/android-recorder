@@ -273,7 +273,7 @@ class SoundRecorderService : LifecycleService() {
 
     private fun startRecording(fileName: String): Boolean {
         if (recorder != null || saving) return false
-        org.lineageos.recorder.PlaybackSession.stop()
+        org.lineageos.recorder.PlaybackSession.pause()
         if (checkSelfPermission(permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             Log.e(TAG, "Missing permission to record audio")
             notifyStartFailed()

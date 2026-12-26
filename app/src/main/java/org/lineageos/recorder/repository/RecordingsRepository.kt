@@ -30,8 +30,9 @@ object RecordingsRepository {
         RecordingsFlow(context).flowData(), DocumentRecordings.changes, RecentRecordingCopies.changes
     ) { media, _, _ ->
         val hidden = DocumentRecordings.mediaIds(context) + RecentRecordingCopies.hiddenMediaIds(context)
-        (media.filterNot { android.content.ContentUris.parseId(it.uri) in hidden }
-            + DocumentRecordings.list(context)).sortedByDescending { it.dateAdded }
+        RecordingOrder.sorted(context,
+            media.filterNot { android.content.ContentUris.parseId(it.uri) in hidden }
+                + DocumentRecordings.list(context))
     }.flowOn(Dispatchers.IO)
 
     /** Journals the finalized source before copying. Never deletes it on failure.

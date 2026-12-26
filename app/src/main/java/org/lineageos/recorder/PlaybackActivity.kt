@@ -5,16 +5,12 @@
 
 package org.lineageos.recorder
 
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.PlaybackParams
-import android.media.AudioManager
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
-import android.widget.CompoundButton
 import android.widget.ImageView
 import android.view.View
 import android.widget.TextView
@@ -30,6 +26,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import org.lineageos.recorder.models.Marker
 import org.lineageos.recorder.models.MarkerType
 import org.lineageos.recorder.playback.PlaybackAdapter
@@ -38,7 +35,7 @@ import org.lineageos.recorder.playback.PlaybackRows
 import org.lineageos.recorder.ui.PlaybackWaveformView
 import org.lineageos.recorder.utils.PreferencesManager
 import org.lineageos.recorder.utils.WaveformLoader
-import java.io.IOException
+import org.lineageos.recorder.utils.AudioInfo
 
 /**
  * Player with waveform, markers and chapters (split by segment markers).
@@ -47,6 +44,7 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
     // Views
     private val toolbar by lazy { findViewById<Toolbar>(R.id.toolbar) }
     private val timeTextView by lazy { findViewById<TextView>(R.id.timeTextView) }
+    private val audioInfoTextView by lazy { findViewById<TextView>(R.id.audioInfoTextView) }
     private val waveformView by lazy { findViewById<PlaybackWaveformView>(R.id.waveformView) }
     private val addImportantButton by lazy { findViewById<MaterialButton>(R.id.addImportantButton) }
     private val addSegmentButton by lazy { findViewById<MaterialButton>(R.id.addSegmentButton) }
@@ -55,7 +53,10 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
     private val playPauseImageView by lazy { findViewById<ImageView>(R.id.playPauseImageView) }
     private val emptyTextView by lazy { findViewById<TextView>(R.id.emptyTextView) }
     private val rowsRecyclerView by lazy { findViewById<RecyclerView>(R.id.rowsRecyclerView) }
-    private val loopSwitch by lazy { findViewById<CompoundButton>(R.id.loopSwitch) }
+    private val modeButton by lazy { findViewById<TextView>(R.id.modeButton) }
+    private val timerButton by lazy { findViewById<TextView>(R.id.timerButton) }
+    private val dialogs by lazy { AudioDialogs(this, AudioLibrary(this)) }
+    private var activeQueue: PlayQueue? = null
     private val speedOptions by lazy { findViewById<MaterialButtonToggleGroup>(R.id.speedOptions) }
     private val speedButtons = mutableListOf<MaterialButton>()
     private var bindingControls = false
@@ -73,20 +74,20 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         }
     }
 
-    private val player: MediaPlayer? get() = PlaybackSession.player
     private var uri: Uri? = null
     private var recordingTitle = ""
     private val prepared: Boolean get() = PlaybackSession.prepared
     private val durationMs: Long get() = PlaybackSession.durationMs
     private val markers = mutableListOf<Marker>()
     private var waveformLoadedFor: Uri? = null
+    private var waveformJob: Job? = null
     private val sessionListener = { onSessionChanged() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val parsed = (intent.getStringExtra(EXTRA_URI) ?: intent.dataString)
-            ?.let { Uri.parse(it) }
+        val parsed = if (savedInstanceState != null && PlaybackSession.isOpen) PlaybackSession.uri
+            else sourceFrom(intent)
         if (parsed == null) {
             finish()
             return
@@ -94,15 +95,7 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         uri = parsed
 
         setSupportActionBar(toolbar)
-        PlaybackSession.addListener(sessionListener)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
-        recordingTitle = intent.getStringExtra(EXTRA_TITLE)
-            ?: displayNameOf(parsed)
-            ?: getString(R.string.sound_record_default_name)
-        title = recordingTitle
-
-        markers.addAll(preferences.getMarkers(parsed.toString()))
 
         rowsRecyclerView.layoutManager = LinearLayoutManager(this)
         rowsRecyclerView.adapter = adapter
@@ -129,11 +122,20 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
                 if (index >= 0) PlaybackSession.setSpeed(SPEEDS[index])
             }
         }
-        loopSwitch.apply {
-            isChecked = PlaybackSession.looping
-            setOnCheckedChangeListener { _, checked ->
-                if (!bindingControls) PlaybackSession.setLooping(checked)
+        modeButton.setOnClickListener { dialogs.chooseMode(PlaybackSession::setMode) }
+        timerButton.setOnClickListener {
+            val times = listOf(0, 1, 5, 10, 15, 30, 45, 60, 90, 120)
+            val labels = times.map {
+                if (it == 0) getString(R.string.audio_off) else getString(R.string.audio_minutes, it)
             }
+            MaterialAlertDialogBuilder(this).setTitle(R.string.audio_timer)
+                .setItems(labels.toTypedArray()) { _, index -> PlaybackSession.sleepAfter(times[index]) }.show()
+        }
+        findViewById<View>(R.id.trackPrevious).setOnClickListener { PlaybackSession.skip(true) }
+        findViewById<View>(R.id.trackNext).setOnClickListener { PlaybackSession.skip() }
+        findViewById<View>(R.id.queueButton).setOnClickListener { dialogs.queue() }
+        findViewById<View>(R.id.trackMore).setOnClickListener {
+            PlaybackSession.queue?.current?.let(dialogs::trackOptions)
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -146,7 +148,43 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
             insets
         }
 
-        loadPlayer(parsed)
+        showRecording(parsed)
+    }
+
+    private fun sourceFrom(intent: Intent): Uri? =
+        (if (intent.action == Intent.ACTION_VIEW) intent.dataString
+            else intent.getStringExtra(EXTRA_URI) ?: intent.dataString)?.let(Uri::parse)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val source = sourceFrom(intent) ?: return
+        setIntent(intent)
+        showRecording(source)
+    }
+
+    private fun showRecording(source: Uri) {
+        recordingTitle = if (source == PlaybackSession.uri) PlaybackSession.title
+            else intent.getStringExtra(EXTRA_TITLE) ?: displayNameOf(source)
+                ?: getString(R.string.sound_record_default_name)
+        activeQueue = null
+        if (!loadPlayer(source)) return
+        activeQueue = PlaybackSession.queue
+        bindTrack(source)
+        onSessionChanged()
+    }
+
+    private fun bindTrack(source: Uri) {
+        waveformJob?.cancel()
+        audioInfoTextView.isVisible = false
+        waveformLoadedFor = null
+        waveformView.peaks = null
+        waveformView.progress = 0f
+        uri = source
+        recordingTitle = PlaybackSession.title
+        title = recordingTitle
+        intent.putExtra(EXTRA_URI, source.toString()).putExtra(EXTRA_TITLE, recordingTitle)
+        markers.clear()
+        markers.addAll(preferences.getMarkers(source.toString()))
         updateControls()
         refreshRows()
     }
@@ -155,11 +193,19 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         super.onStart()
         handler.removeCallbacks(ticker)
         handler.post(ticker)
-        if (PlaybackSession.uri == uri) onSessionChanged()
+        if (isFinishing) return
+        if (PlaybackSession.queue == null) {
+            finish()
+            return
+        }
+        if (activeQueue !== PlaybackSession.queue) uri?.let(::showRecording)
+        PlaybackSession.addListener(sessionListener)
+        onSessionChanged()
     }
 
     override fun onStop() {
         handler.removeCallbacks(ticker)
+        PlaybackSession.removeListener(sessionListener)
         super.onStop()
     }
 
@@ -169,13 +215,7 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
     }
 
     private fun closePlayback() {
-        PlaybackSession.stop()
-        stopService(android.content.Intent(this, PlaybackService::class.java))
         finish()
-    }
-
-    override fun onPause() {
-        super.onPause()
     }
 
     override fun onDestroy() {
@@ -184,20 +224,30 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         super.onDestroy()
     }
 
-    private fun loadPlayer(source: Uri) {
-        if (!PlaybackSession.open(this, source, recordingTitle)) {
-            Toast.makeText(this, R.string.playback_load_failed, Toast.LENGTH_SHORT).show()
+    private fun loadPlayer(source: Uri): Boolean {
+        if (!PlaybackSession.open(this, source, recordingTitle, intent.action != Intent.ACTION_VIEW)) {
+            Toast.makeText(this, R.string.audio_unavailable, Toast.LENGTH_SHORT).show()
             finish()
+            return false
         }
+        return true
     }
 
     private fun onSessionChanged() {
-        if (PlaybackSession.loadFailed) {
-            Toast.makeText(this, R.string.playback_load_failed, Toast.LENGTH_SHORT).show()
+        if (activeQueue == null) return
+        if (PlaybackSession.queue == null) {
             finish()
             return
         }
-        if (!PlaybackSession.prepared || PlaybackSession.uri != uri) return
+        if (PlaybackSession.queue !== activeQueue || isFinishing) return
+        if (PlaybackSession.loadFailed) {
+            Toast.makeText(this, R.string.audio_unavailable, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        val current = PlaybackSession.uri ?: return
+        if (current != uri || (waveformLoadedFor != null && !prepared)) bindTrack(current)
+        if (!PlaybackSession.prepared) return
         updateProgress()
         refreshRows()
         updateControls()
@@ -213,20 +263,32 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         }
     }
 
+    private fun displayAudioInfo(info: AudioInfo) {
+        val summary = info.summary(this)
+        audioInfoTextView.text = summary
+        audioInfoTextView.isVisible = summary.isNotEmpty()
+    }
+
     private fun loadWaveform() {
         val source = uri ?: return
+        PlaybackSession.audioInfo?.let(::displayAudioInfo)
         PlaybackSession.waveform?.let {
             waveformView.peaks = it
             refreshTicks()
             return
         }
-        lifecycleScope.launch {
+        waveformJob = lifecycleScope.launch {
             val peaks = WaveformLoader.load(
                 this@PlaybackActivity,
                 source,
                 durationMs,
                 WAVEFORM_BINS,
-            )
+            ) { info ->
+                if (PlaybackSession.uri == source && uri == source) {
+                    PlaybackSession.audioInfo = info
+                    displayAudioInfo(info)
+                }
+            }
             if (PlaybackSession.uri != source) return@launch
             if (peaks != null) {
                 PlaybackSession.setWaveform(peaks)
@@ -238,7 +300,11 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
 
     private fun updateControls() {
         bindingControls = true
-        loopSwitch.isChecked = PlaybackSession.looping
+        val queue = PlaybackSession.queue
+        modeButton.setText(queue?.mode?.label ?: R.string.mode_once)
+        val multiple = (queue?.tracks?.size ?: 0) > 1
+        findViewById<View>(R.id.trackPrevious).isVisible = multiple
+        findViewById<View>(R.id.trackNext).isVisible = multiple
         val speedIndex = SPEEDS.indexOfFirst { it == PlaybackSession.speed }
         if (speedIndex >= 0) speedOptions.check(speedButtons[speedIndex].id)
         bindingControls = false
@@ -251,6 +317,10 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
 
     private fun startPlayback() {
         PlaybackSession.play()
+        if (!PlaybackSession.isPlaying()) {
+            Toast.makeText(this, R.string.playback_start_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
         PlaybackService.start(this)
         playPauseImageView.setImageResource(R.drawable.ic_pause)
         playPauseImageView.contentDescription = getString(R.string.pause)
@@ -262,7 +332,6 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         PlaybackSession.pause()
         playPauseImageView.setImageResource(R.drawable.ic_play_arrow)
         playPauseImageView.contentDescription = getString(R.string.play)
-        handler.removeCallbacks(ticker)
         updateProgress()
     }
 
@@ -277,6 +346,9 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
     }
 
     private fun updateProgress() {
+        val remaining = PlaybackSession.sleepMinutes
+        val timer = if (remaining == 0L) getString(R.string.audio_sleep) else getString(R.string.audio_minutes, remaining)
+        if (timerButton.text != timer) timerButton.text = timer
         val position = currentPosition()
         timeTextView.text = getString(
             R.string.playback_time,
@@ -383,6 +455,6 @@ class PlaybackActivity : AppCompatActivity(R.layout.activity_playback) {
         private const val SKIP_MS = 10_000L
         private const val TICK_MS = 200L
         private const val WAVEFORM_BINS = 240
-        private val SPEEDS = floatArrayOf(0.75f, 1f, 1.5f, 2f)
+        private val SPEEDS = floatArrayOf(0.5f, 0.75f, 1f, 1.5f, 2f)
     }
 }

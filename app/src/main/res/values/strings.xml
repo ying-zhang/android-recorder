@@ -4,6 +4,11 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <string name="playback_mono">Mono</string>
+    <string name="playback_stereo">Stereo</string>
+    <string name="playback_channels">%1$d channels</string>
+    <string name="recording_summary">%1$s · Duration %2$s</string>
+    <string name="playback_start_failed">Unable to start playback. Stop recording or other audio and try again.</string>
     <string name="app_name">录音</string>
 
     <!-- Common actions -->

@@ -10,9 +10,15 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.PowerManager
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.widget.Toast
+import org.lineageos.recorder.service.SoundRecorderService
 import android.media.PlaybackParams
 import android.net.Uri
-import java.io.IOException
+import android.util.Log
+import org.lineageos.recorder.utils.AudioInfo
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -47,10 +53,110 @@ object PlaybackSession {
         }
     }
 
-    /** The user's loop choice for the open recording. Cleared when another recording opens or on stop. */
-    private var loopRequested = false
+    var queue: PlayQueue? = null
+        private set
+    private var autoplay = false
+    private val handler by lazy { Handler(Looper.getMainLooper()) }
+    private var sleepAt = 0L
+    val sleepMinutes: Long
+        get() = ((sleepAt - SystemClock.elapsedRealtime() + 59999) / 60000).coerceAtLeast(0)
+    private val timer = Runnable {
+        sleepAt = 0
+        pause()
+    }
+
+    fun sleepAfter(minutes: Int) {
+        handler.removeCallbacks(timer)
+        sleepAt = 0
+        if (minutes > 0) {
+            sleepAt = SystemClock.elapsedRealtime() + minutes * 60000L
+            handler.postDelayed(timer, minutes * 60000L)
+        }
+        notifyListeners()
+    }
+
+    private val checkpoint = object : Runnable {
+        override fun run() {
+            savePosition()
+            if (isPlaying()) handler.postDelayed(this, 15000)
+        }
+    }
+
+    private fun positions() = appContext?.getSharedPreferences("play_positions", Context.MODE_PRIVATE)
+
+    fun rememberExternal() = positions()?.getBoolean("external", false) == true
+
+    fun rememberExternal(enabled: Boolean) {
+        positions()?.edit()?.putBoolean("external", enabled)?.apply()
+    }
+
+    private fun remember() = queue?.current?.recording == true || rememberExternal()
+
+    private fun savePosition() {
+        if (!prepared || !remember()) return
+        val key = uri?.toString() ?: return
+        val position = positionMs()
+        val editor = positions()?.edit() ?: return
+        if (position in 1000 until durationMs - 1000) editor.putLong(key, position)
+        else editor.remove(key)
+        editor.apply()
+    }
+
+    fun setMode(mode: PlayMode) {
+        queue?.mode = mode
+        control?.setLooping(mode == PlayMode.ONE)
+        notifyListeners()
+    }
+
+    fun startQueue(context: Context, tracks: List<Track>, first: Track, mode: PlayMode, play: Boolean) {
+        val next = PlayQueue(tracks, first, mode)
+        savePosition()
+        releasePlayer()
+        requestedSpeed = 1f
+        queue = next
+        load(context, first, play)
+    }
+
+    fun removeFromQueue(track: Track) {
+        queue?.remove(track)
+        notifyListeners()
+    }
+
+    fun skip(back: Boolean = false) {
+        val context = appContext ?: return
+        val q = queue ?: return
+        savePosition()
+        val next = q.step(back) ?: return
+        releasePlayer()
+        load(context, next, true, resume = false)
+    }
+
+    fun jump(track: Track) {
+        val context = appContext ?: return
+        val q = queue ?: return
+        if (track !in q.tracks) return
+        savePosition()
+        q.select(track)
+        releasePlayer()
+        load(context, track, true)
+    }
+
+    private fun complete(context: Context) {
+        positions()?.edit()?.remove(uri.toString())?.apply()
+        val next = if (SoundRecorderService.isRecording) null else queue?.step(automatic = true)
+        if (next == null) {
+            seekTo(0, false)
+            pause()
+        } else {
+            releasePlayer()
+            load(context, next, true, resume = false)
+        }
+    }
+
     private var requestedSpeed = 1f
     private var waveformPeaks: FloatArray? = null
+    var audioInfo: AudioInfo? = null
+        internal set
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
 
     /** The open recording, or null when nothing is loaded. */
@@ -85,7 +191,7 @@ object PlaybackSession {
         listeners.remove(listener)
     }
 
-    fun isPlaying(): Boolean = prepared && mediaPlayer?.isPlaying == true
+    fun isPlaying(): Boolean = prepared && runCatching { mediaPlayer?.isPlaying == true }.getOrDefault(false)
 
     /** Position to show: the newest seek target while a seek is in flight, else the real position. */
     fun positionMs(): Long = control?.displayPositionMs() ?: 0L
@@ -102,9 +208,6 @@ object PlaybackSession {
         return true
     }
 
-    val looping: Boolean
-        get() = loopRequested
-
     /** Playback speed chosen for the open recording. Kept across configuration changes. */
     val speed: Float
         get() = requestedSpeed
@@ -117,19 +220,9 @@ object PlaybackSession {
         waveformPeaks = peaks
     }
 
-    /**
-     * Turns repeat-this-recording on or off. Allowed before the player is prepared: the choice is
-     * kept and applied when it is. It never starts or stops playback.
-     */
-    fun setLooping(enabled: Boolean) {
-        loopRequested = enabled
-        control?.setLooping(enabled)
-        notifyListeners()
-    }
-
     fun setSpeed(speed: Float) {
         requestedSpeed = speed
-        if (prepared) control?.setSpeed(speed)
+        if (prepared && !SoundRecorderService.isRecording) control?.setSpeed(speed)
         notifyListeners()
     }
 
@@ -137,17 +230,21 @@ object PlaybackSession {
      * Opens [source] for playback. Returns false if it cannot be opened. Reopening the recording
      * that is already open keeps its state, so a rotation does not restart playback.
      */
-    fun open(context: Context, source: Uri, title: String): Boolean {
+    fun open(context: Context, source: Uri, title: String, recording: Boolean = true): Boolean {
         if (source == uri && mediaPlayer != null && !loadFailed) {
             return true
         }
-        if (source != uri) {
-            loopRequested = false
-            requestedSpeed = 1f
-            waveformPeaks = null
-        }
+        val track = Track(source.toString(), title, recording)
+        startQueue(context, listOf(track), track, PlayMode.ONCE, false)
+        return isOpen
+    }
+
+    private fun load(context: Context, track: Track, play: Boolean, resume: Boolean = true) {
+        val source = Uri.parse(track.uri)
+        waveformPeaks = null
+        audioInfo = null
         pausedByFocusLoss = false
-        releasePlayer()
+        autoplay = play && !SoundRecorderService.isRecording
         val app = context.applicationContext
         appContext = app
         audioManager = app.getSystemService(AudioManager::class.java)
@@ -158,7 +255,7 @@ object PlaybackSession {
                 AudioAttributes.Builder()
                     .setUsage(if (org.lineageos.recorder.utils.PreferencesManager(app).useEarpiece)
                         AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .setContentType(if (track.recording) AudioAttributes.CONTENT_TYPE_SPEECH else AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build(),
             )
             player.setDataSource(app, source)
@@ -172,17 +269,24 @@ object PlaybackSession {
                         }?.let { mp.setPreferredDevice(it) }
                     }
                     control?.onPrepared()
-                    if (requestedSpeed != 1f) {
+                    if (resume && remember()) {
+                        val saved = positions()?.getLong(track.uri, 0) ?: 0
+                        if (saved in 1000 until durationMs - 1000) seekTo(saved, false)
+                    }
+                    if (requestedSpeed != 1f && !SoundRecorderService.isRecording) {
                         control?.setSpeed(requestedSpeed)
+                    }
+                    if (autoplay) {
+                        autoplay = false
+                        play()
+                        if (!isPlaying()) Toast.makeText(app, R.string.playback_start_failed, Toast.LENGTH_SHORT).show()
                     }
                     notifyListeners()
                 }
             }
             player.setOnCompletionListener { mp ->
                 if (mediaPlayer === mp) {
-                    pause()
-                    mp.seekTo(0)
-                    notifyListeners()
+                    complete(app)
                 }
             }
             player.setOnSeekCompleteListener { mp ->
@@ -190,42 +294,38 @@ object PlaybackSession {
                     control?.onSeekComplete()
                 }
             }
-            player.setOnErrorListener { mp, _, _ ->
+            player.setOnErrorListener { mp, what, extra ->
                 if (mediaPlayer === mp) {
+                    Log.e("PlaybackSession", "Player error for $source: what=$what extra=$extra")
+                    releasePlayer()
                     loadFailed = true
                     notifyListeners()
                 }
                 true
             }
+            mediaPlayer = player
+            control = PlaybackControl(
+                port = MediaPlayerPort(player),
+                durationMs = { durationMs },
+                onChanged = { notifyListeners() },
+                initialLooping = queue?.mode == PlayMode.ONE,
+            )
+            uri = source
+            title = track.title
+            prepared = false
+            durationMs = 0L
+            loadFailed = false
             player.prepareAsync()
-        } catch (e: IOException) {
-            player.release()
-            return false
-        } catch (e: IllegalArgumentException) {
-            player.release()
-            return false
-        } catch (e: SecurityException) {
-            player.release()
-            return false
+        } catch (e: Exception) {
+            Log.e("PlaybackSession", "Cannot open $source", e)
+            if (mediaPlayer === player) releasePlayer() else player.release()
+            loadFailed = true
         }
-        mediaPlayer = player
-        control = PlaybackControl(
-            port = MediaPlayerPort(player),
-            durationMs = { durationMs },
-            onChanged = { notifyListeners() },
-            initialLooping = loopRequested,
-        )
-        uri = source
-        this.title = title
-        prepared = false
-        durationMs = 0L
-        loadFailed = false
         notifyListeners()
-        return true
     }
 
     fun play() {
-        if (org.lineageos.recorder.service.SoundRecorderService.isRecording) return
+        if (SoundRecorderService.isRecording) return
         val control = control ?: return
         if (!prepared || isPlaying()) {
             return
@@ -234,8 +334,14 @@ object PlaybackSession {
         val manager = audioManager ?: return
         @Suppress("DEPRECATION")
         if (manager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC,
-                AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+                AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            Log.w("PlaybackSession", "Playback audio focus was denied")
+            notifyListeners()
+            return
+        }
         control.play()
+        handler.removeCallbacks(checkpoint)
+        if (isPlaying()) handler.postDelayed(checkpoint, 15000)
     }
 
     fun pause() {
@@ -243,6 +349,9 @@ object PlaybackSession {
     }
 
     private fun pauseInternal(abandonFocus: Boolean) {
+        autoplay = false
+        handler.removeCallbacks(checkpoint)
+        savePosition()
         pausedByFocusLoss = false
         val control = control ?: return
         if (prepared) {
@@ -257,13 +366,19 @@ object PlaybackSession {
     }
 
     fun toggle() {
-        if (isPlaying()) pause() else play()
+        if (isPlaying() || autoplay) pause() else play()
     }
 
     /** Stops playback, releases the player and closes the recording. */
     fun stop() {
+        savePosition()
         releasePlayer()
-        loopRequested = false
+        handler.removeCallbacks(timer)
+        sleepAt = 0
+        queue = null
+        autoplay = false
+        loadFailed = false
+        audioInfo = null
         requestedSpeed = 1f
         waveformPeaks = null
         pausedByFocusLoss = false
@@ -271,6 +386,7 @@ object PlaybackSession {
     }
 
     private fun releasePlayer() {
+        handler.removeCallbacks(checkpoint)
         val player = mediaPlayer ?: return
         @Suppress("DEPRECATION")
         audioManager?.abandonAudioFocus(focusListener)

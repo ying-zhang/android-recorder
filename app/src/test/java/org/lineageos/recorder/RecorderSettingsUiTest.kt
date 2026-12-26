@@ -112,4 +112,26 @@ class RecorderSettingsUiTest {
         assertFalse(intent.getBooleanExtra(PlaybackActivity.EXTRA_AUTOPLAY, true))
         controller.pause().stop().destroy()
     }
+    @Test fun libraryCardsAreReadableInBothThemesAndLongPressSelectsWithoutPlaying() {
+        for (mode in listOf(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.MODE_NIGHT_NO)) {
+            AppCompatDelegate.setDefaultNightMode(mode)
+            val controller = Robolectric.buildActivity(ListActivity::class.java).setup()
+            val activity = controller.get()
+            AudioLibrary(activity).save(AudioLibrary.FAVORITES, listOf(Track("content://test/a", "a.mp3")))
+            val tabs = activity.findViewById<com.google.android.material.tabs.TabLayout>(R.id.libraryTabs)
+            tabs.selectTab(tabs.getTabAt(2))
+            val list = activity.findViewById<android.widget.ListView>(R.id.libraryItems)
+            fun card() = list.adapter.getView(0, null, list).findViewById<android.view.View>(R.id.recordingCard)
+            card().performClick()
+            val track = card()
+            val title = track.findViewById<android.widget.TextView>(R.id.titleTextView)
+            assertEquals("a.mp3", title.text.toString())
+            val background = MaterialColors.getColor(track, com.google.android.material.R.attr.colorTertiaryContainer)
+            assertTrue(ColorUtils.calculateContrast(title.currentTextColor, background) >= 4.5)
+            assertTrue(track.performLongClick())
+            assertTrue(card().isSelected)
+            assertNull(shadowOf(activity).nextStartedActivity)
+            controller.pause().stop().destroy()
+        }
+    }
 }

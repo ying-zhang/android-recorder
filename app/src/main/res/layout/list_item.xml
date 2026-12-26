@@ -29,7 +29,7 @@
         android:layout_marginVertical="6dp"
         android:background="@drawable/bg_recording_card"
         android:foreground="?attr/selectableItemBackground"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="16dp">
 
         <ImageView
@@ -57,28 +57,33 @@
 
         <TextView
             android:id="@+id/dateTextView"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
             android:paddingTop="8dp"
             android:textColor="?android:attr/textColorSecondary"
-            app:layout_constraintStart_toEndOf="@id/playImageView"
+            android:textSize="13sp"
+            app:layout_constraintStart_toStartOf="@id/titleTextView"
+            app:layout_constraintEnd_toEndOf="@id/titleTextView"
             app:layout_constraintTop_toBottomOf="@id/titleTextView"
-            tools:text="1970-01-01" />
+            tools:text="2026-12-25 13:50:38 · 时长 33:33" />
 
         <TextView
             android:id="@+id/titleTextView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="4dp"
             android:ellipsize="end"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:textSize="19sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="15sp"
+            android:autoSizeMaxTextSize="19sp"
+            android:autoSizeStepGranularity="1sp"
             android:textColor="?android:attr/textColorPrimary"
-            android:textSize="20sp"
             app:layout_constraintEnd_toStartOf="@id/menuImageView"
             app:layout_constraintStart_toEndOf="@id/playImageView"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Recording name" />
+            tools:text="261225_135038_周五.m4a" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>

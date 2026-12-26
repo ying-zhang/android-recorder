@@ -31,6 +31,19 @@
         android:textSize="28sp"
         tools:text="00:12 / 02:30" />
 
+    <TextView
+        android:id="@+id/audioInfoTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:visibility="visible"
+        tools:text="AAC · 双声道 · 192 kbps · 44.1 kHz" />
+
     <org.lineageos.recorder.ui.PlaybackWaveformView
         android:id="@+id/waveformView"
         android:layout_width="match_parent"
@@ -69,8 +82,12 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageButton android:id="@+id/trackPrevious" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/audio_previous"
+            app:tint="?attr/colorOnSurface" android:src="@android:drawable/ic_media_previous"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/rewindButton"
+            android:paddingHorizontal="0dp"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -89,11 +106,15 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/forwardButton"
+            android:paddingHorizontal="0dp"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/playback_skip_forward" />
+        <ImageButton android:id="@+id/trackNext" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/audio_next"
+            app:tint="?attr/colorOnSurface" android:src="@android:drawable/ic_media_next"/>
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButtonToggleGroup
@@ -107,25 +128,20 @@
         app:singleSelection="true"
         app:selectionRequired="true" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="4dp"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
-        app:strokeWidth="1dp">
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/loopSwitch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginVertical="8dp"
-            android:text="@string/playback_loop" />
-    </com.google.android.material.card.MaterialCardView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/modeButton" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingHorizontal="3dp" android:textAllCaps="false" android:text="@string/audio_mode" />
+        <Button android:id="@+id/queueButton" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingHorizontal="3dp" android:textAllCaps="false" android:text="@string/audio_queue" />
+        <Button android:id="@+id/timerButton" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingHorizontal="3dp" android:textAllCaps="false" android:text="@string/audio_sleep" />
+        <Button android:id="@+id/trackMore" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:paddingHorizontal="3dp" android:textAllCaps="false" android:text="@string/audio_more" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/emptyTextView"
